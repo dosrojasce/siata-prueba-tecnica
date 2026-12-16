@@ -1,0 +1,14 @@
+# Datos crudos entregados por SIATA: NO se publican (uso exclusivo de la evaluacion)
+data/
+Estacion_*.csv
+*.csv.gz
+# Entorno / cache
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.streamlit/secrets.toml
+# Artefactos pesados regenerables (cache local del pipeline)
+outputs/cache/
