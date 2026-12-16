@@ -1,0 +1,3 @@
+a,b,n,pearson_bruto,spearman_bruto,MI_bruto,pearson_desest,spearman_desest,MI_desest,pearson_dif,spearman_dif
+radiacion,t,3593,0.49091,0.60934,0.28426,0.26598,0.24915,0.10603,0.082365,0.26492
+radiacion,h,3593,-0.49191,-0.56711,0.20952,-0.27282,-0.26112,0.10768,-0.091239,-0.26237

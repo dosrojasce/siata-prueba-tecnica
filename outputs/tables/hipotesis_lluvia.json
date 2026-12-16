@@ -1,0 +1,20 @@
+{
+  "radiacion": {
+    "n_eventos": 63,
+    "cambio_medio_obs": -5.316479289438052,
+    "cambio_medio_ref": -3.5030356428557097,
+    "p_valor_perm": 0.9050474762618691
+  },
+  "temperatura": {
+    "n_eventos": 64,
+    "cambio_medio_obs": 0.06501926274891781,
+    "cambio_medio_ref": -0.08113660389037662,
+    "p_valor_perm": 0.3728135932033983
+  },
+  "nivel": {
+    "n_eventos": 64,
+    "cambio_medio_obs": -0.9612982401061815,
+    "cambio_medio_ref": 0.07232162934178302,
+    "p_valor_perm": 0.0009995002498750624
+  }
+}

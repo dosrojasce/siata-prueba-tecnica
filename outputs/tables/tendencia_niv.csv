@@ -1,0 +1,2 @@
+variable,pendiente_por_dia,pendiente_ic95_lo,pendiente_ic95_hi,cambio_total_periodo,tau_kendall,p_valor,dias
+nivel,0.0017656,-0.0012074,0.0048465,0.26484,0.065254,0.23444,151

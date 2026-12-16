@@ -1,0 +1,5 @@
+dataset,estacion,filas,filas_esperadas_1min,faltantes_min,pct_completitud,duplicados_timestamp,filas_duplicadas_exactas,orden_creciente,marcas_con_segundos,paso_modal_min,paso_max_min,primer_dato,ultimo_dato
+met,367,217397,217440,43,99.98,0,0,True,0,1,5,2025-12-01 00:00:00,2026-04-30 23:59:00
+niv,803,217318,217440,122,99.944,0,0,True,0,1,36,2025-12-01 00:00:00,2026-04-30 23:59:00
+pir,6004,214824,217440,2617,98.796,0,0,True,15,1,1753.3,2025-12-01 00:00:00,2026-04-30 23:59:00
+pluv,35,217440,217440,0,100,0,0,True,0,1,1,2025-12-01 00:00:00,2026-04-30 23:59:00

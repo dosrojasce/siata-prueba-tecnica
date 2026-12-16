@@ -71,7 +71,7 @@ def pair_table(frame: pd.DataFrame, pairs, desea: bool = True) -> pd.DataFrame:
 
 
 def rain_onset_composite(rain_h: pd.Series, level_h: pd.Series, thr: float = 2.0, window: int = 6,
-                         n_perm: int = 2000, seed: int = 0, min_sep: int = 6) -> dict:
+                         n_perm: int = 2000, seed: int = 0, min_sep: int = 6, two_sided: bool = False) -> dict:
     """D5. Hipotesis: un aguacero (lluvia horaria >= thr mm en la estacion 35) eleva el nivel en la estacion 803
     en las horas siguientes. Estadistico: cambio medio del nivel entre la hora del aguacero y +window horas.
     Referencia: mismas horas del dia elegidas al azar entre horas sin lluvia (permutacion que respeta el ciclo diurno)."""
@@ -96,7 +96,10 @@ def rain_onset_composite(rain_h: pd.Series, level_h: pd.Series, thr: float = 2.0
         pick = [rng.choice(hour_groups[t.hour].values) for t in obs.index]
         sims[b] = d.reindex(pd.DatetimeIndex(pick)).mean()
     obs_mean = float(obs.mean())
-    p = float((np.sum(sims >= obs_mean) + 1) / (n_perm + 1))
+    if two_sided:
+        p = float((np.sum(np.abs(sims - sims.mean()) >= abs(obs_mean - sims.mean())) + 1) / (n_perm + 1))
+    else:
+        p = float((np.sum(sims >= obs_mean) + 1) / (n_perm + 1))
     # perfil compuesto (anomalia de nivel respecto al instante del evento)
     prof = []
     for k in range(-3, window + 7):

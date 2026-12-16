@@ -90,7 +90,7 @@ def run_rules(df: pd.DataFrame, key: str) -> pd.DataFrame:
             res[f"{v.name}:congelado"] = rule_persistence(clean, 30)
         else:
             minrun = {"h": 120, "t": 60, "pr": 60, "vv": 30, "vv_max": 30, "nivel": 60, "radiacion": 30}[v.name]
-            ign = (0.0,) if v.name in ("radiacion", "vv", "vv_max") else ()
+            ign = (0.0,) if v.name in ("radiacion", "vv", "vv_max") else ((100.0,) if v.name == "h" else ())  # h=100 sostenida es posible (niebla)
             res[f"{v.name}:congelado"] = rule_persistence(clean, minrun, ignore_values=ign)
     if key == "met":
         res["p:congelado"] = rule_persistence(df.p, 30, ignore_values=(0.0,))  # lluvia >0 identica por 30 min
@@ -107,3 +107,39 @@ def run_rules(df: pd.DataFrame, key: str) -> pd.DataFrame:
 def any_flag(flags: pd.DataFrame, exclude=("*:faltante",)) -> pd.Series:
     cols = [c for c in flags.columns if c not in exclude]
     return flags[cols].any(axis=1)
+
+
+# Reglas "graves" (el valor es fisica o logicamente inaceptable) frente a "advertencias" (revisar/contextualizar).
+ADVISORY = ("lluvia_aislada", "p1_solo", "p2_solo", "bajo_cero", "dv_con_calma", "p:congelado")
+
+
+def hard_flags(flags: pd.DataFrame) -> pd.DataFrame:
+    keep = [c for c in flags.columns if c != "*:faltante" and not any(c.endswith(a) or c == a for a in ADVISORY)]
+    return flags[keep]
+
+
+def flag_dictionary() -> pd.DataFrame:
+    """C5: esquema propuesto de banderas de calidad (independiente de los codigos del proveedor)."""
+    rows = [
+        (0, "OK", "Pasa todas las pruebas", "Usar"),
+        (1, "OK_CON_ADVERTENCIA", "Pasa pruebas graves; viola una advertencia (p. ej. lluvia aislada, nivel bajo cero)", "Usar con precaucion"),
+        (2, "SOSPECHOSO", "Marcado por deteccion estadistica/ML sin violar una regla grave", "Revisar; no eliminar"),
+        (3, "ERROR", "Viola una regla grave (rango, salto, congelado, coherencia fisica, centinela)", "Excluir de productos automaticos; conservar crudo"),
+        (4, "FALTANTE", "Sin registro (hueco) o centinela de ausencia", "No imputar sin documentar; reportar hueco"),
+        (5, "ESTIMADO", "Valor reconstruido/interpolado por el pipeline (no usado en este repositorio)", "Marcar siempre"),
+    ]
+    return pd.DataFrame(rows, columns=["bandera", "nombre", "definicion", "uso_recomendado"])
+
+
+def assign_flag(flags: pd.DataFrame, stat: pd.Series | None = None) -> pd.Series:
+    """Bandera propuesta por minuto (0..4) combinando reglas y deteccion estadistica."""
+    hard = hard_flags(flags).any(axis=1)
+    sentinel = flags[[c for c in flags.columns if c.endswith(":centinela")]].any(axis=1) if any(c.endswith(":centinela") for c in flags.columns) else pd.Series(False, index=flags.index)
+    soft = flags[[c for c in flags.columns if c != "*:faltante" and c not in hard_flags(flags).columns]].any(axis=1) if flags.shape[1] else hard
+    out = pd.Series(0, index=flags.index, dtype="int8")
+    if stat is not None:
+        out[stat.fillna(False).values] = 2
+    out[soft.values] = 1
+    out[hard.values] = 3
+    out[(flags["*:faltante"] | sentinel).values] = 4
+    return out

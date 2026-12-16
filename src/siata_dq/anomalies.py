@@ -7,11 +7,11 @@ from .datasets import DATASETS
 from .qc import any_flag
 
 
-def robust_z(x: pd.Series, window: int, min_periods: int | None = None) -> pd.Series:
+def robust_z(x: pd.Series, window: int, min_periods: int | None = None, floor: float = 1e-6) -> pd.Series:
     """z robusto con mediana y MAD moviles (centrados). 1.4826 hace el MAD consistente con sigma normal."""
     med = x.rolling(window, center=True, min_periods=min_periods or window // 4).median()
     mad = (x - med).abs().rolling(window, center=True, min_periods=min_periods or window // 4).median()
-    return (x - med) / (1.4826 * mad.clip(lower=1e-6))
+    return (x - med) / (1.4826 * mad.clip(lower=floor))
 
 
 def diurnal_residual(x: pd.Series, by_minutes: int = 10) -> pd.Series:
@@ -22,10 +22,12 @@ def diurnal_residual(x: pd.Series, by_minutes: int = 10) -> pd.Series:
     return x - clim
 
 
-def mad_residual_flags(x: pd.Series, thr: float = 6.0, window: int = 1441) -> pd.Series:
-    """Marca puntos cuyo residuo diurno tiene |z robusto local| > thr. Ventana de 24 h."""
-    res = diurnal_residual(x)
-    z = robust_z(res, window)
+def mad_residual_flags(x: pd.Series, thr: float = 8.0, window: int = 1441, local: int = 61, floor: float = 0.1) -> pd.Series:
+    """Marca puntos cuyo residuo respecto a la mediana movil local (61 min) supera `thr` desviaciones robustas
+    (MAD movil de 24 h del propio residuo). Detecta picos/saltos puntuales sin confundir el ciclo diurno ni el
+    tiempo atmosferico lento con anomalias."""
+    res = x - x.rolling(local, center=True, min_periods=local // 4).median()
+    z = robust_z(res, window, min_periods=window // 4, floor=floor)   # floor: piso de escala (>= resolucion del sensor)
     return (z.abs() > thr).fillna(False)
 
 

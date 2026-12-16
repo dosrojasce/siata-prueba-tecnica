@@ -1,0 +1,7 @@
+bandera,nombre,definicion,uso_recomendado
+0,OK,Pasa todas las pruebas,Usar
+1,OK_CON_ADVERTENCIA,"Pasa pruebas graves; viola una advertencia (p. ej. lluvia aislada, nivel bajo cero)",Usar con precaucion
+2,SOSPECHOSO,Marcado por deteccion estadistica/ML sin violar una regla grave,Revisar; no eliminar
+3,ERROR,"Viola una regla grave (rango, salto, congelado, coherencia fisica, centinela)",Excluir de productos automaticos; conservar crudo
+4,FALTANTE,Sin registro (hueco) o centinela de ausencia,No imputar sin documentar; reportar hueco
+5,ESTIMADO,Valor reconstruido/interpolado por el pipeline (no usado en este repositorio),Marcar siempre

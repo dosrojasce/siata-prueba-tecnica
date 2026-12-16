@@ -1,0 +1,2 @@
+variable,pendiente_por_dia,pendiente_ic95_lo,pendiente_ic95_hi,cambio_total_periodo,tau_kendall,p_valor,dias
+radiacion,0.42428,0.22768,0.63671,63.641,0.2136,9.9436e-05,151

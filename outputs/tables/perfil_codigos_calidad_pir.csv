@@ -1,0 +1,4 @@
+calidad,n,pct,rachas,racha_mediana_min,racha_max_min,horas_top,radiacion_mediana,radiacion_min,radiacion_max
+1,213092,99.194,449,137,2879,"4,7,6",0,0,1360.4
+1582,977,0.45479,126,7.5,21,"23,10,11",2.73,0.02,20.5
+1583,754,0.35099,331,2,14,"22,17,16",1155.1,0.95,1611
