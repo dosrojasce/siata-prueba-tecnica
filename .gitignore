@@ -1,0 +1,8 @@
+# Datos originales de la evaluación: no se publican (ver el enunciado)
+*.csv
+data/
+datos/
+__pycache__/
+.venv/
+.env
+.ipynb_checkpoints/
