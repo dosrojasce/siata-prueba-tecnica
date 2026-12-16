@@ -1,7 +1,9 @@
 {
-  "generado": "2026-12-16T15:38:50.007521+00:00",
+  "generado": "2026-12-16T16:01:56.711361+00:00",
   "stages": [
     "profile",
-    "quality"
+    "quality",
+    "relations",
+    "forecast"
   ]
 }

@@ -9,6 +9,7 @@ from . import profile as prof
 from . import qc, anomalies as an, events as evt, forecasting as fc, relations as rel, indicators as ind
 from .datasets import DATASETS, data_dir
 from .io import load_raw, regularize, mask_sentinels
+from . import dictionary as dic
 from .solar import solar_elevation_and_et, estimate_utc_offset
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +37,7 @@ def stage_profile(data):
         _w(prof.diurnal_table(mask_sentinels(reg, k), k), f"ciclo_diurno_{k}.csv")
         _w(prof.weekly_table(mask_sentinels(reg, k), k), f"ciclo_semanal_{k}.csv")
         _w(prof.trend_table(mask_sentinels(reg, k), k), f"tendencia_{k}.csv")
+    _w(dic.quality_code_dictionary(), "diccionario_codigos_calidad.csv"); _w(dic.variable_dictionary(), "diccionario_variables.csv")
     _w(pd.DataFrame(idx_rows), "perfil_indice.csv")
     _w(pd.concat(var_tabs), "perfil_variables.csv")
     _w(pd.concat(gaps_all), "huecos.csv")

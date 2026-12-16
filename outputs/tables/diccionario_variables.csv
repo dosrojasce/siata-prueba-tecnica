@@ -1,0 +1,13 @@
+dataset,estacion,variable,descripcion,unidad_supuesta,tipo,rango_fisico_usado,salto_max_min,resolucion_observada,zona_horaria,centinela
+met,367,h,Humedad relativa,%,continua,"[0, 100]",25,0.01,hora local (UTC-5) segun ciclo diurno,-
+met,367,t,Temperatura del aire,°C,continua,"[-5, 45]",3,0.01,hora local (UTC-5) segun ciclo diurno,-
+met,367,pr,Presion atmosferica (estacion),hPa,continua,"[700, 900]",3,0.01,hora local (UTC-5) segun ciclo diurno,-
+met,367,vv,Velocidad del viento (promedio 1 min),m/s,continua,"[0, 60]",15,0.01,hora local (UTC-5) segun ciclo diurno,-
+met,367,vv_max,Rafaga maxima del minuto,m/s,continua,"[0, 75]",20,0.1,hora local (UTC-5) segun ciclo diurno,-
+met,367,dv,Direccion del viento (promedio),°,circular,"[0, 360]",,1,hora local (UTC-5) segun ciclo diurno,-
+met,367,dv_max,Direccion de la rafaga,°,circular,"[0, 360]",,1,hora local (UTC-5) segun ciclo diurno,-
+met,367,p,Precipitacion del minuto,mm,intermitente,"[0, 10]",10,0.01,hora local (UTC-5) segun ciclo diurno,-
+niv,803,nivel,Nivel de la corriente,cm (supuesto),continua,"[-10, 100]",40,0.1,hora local (UTC-5) por coherencia con lluvia,-
+pir,6004,radiacion,Radiacion solar global horizontal,W/m²,continua,"[0, 1500]",900,0.01,UTC (desfase +5 h respecto a las demas estaciones),-
+pluv,35,p1,"Precipitacion del minuto, pluviometro 1",mm,intermitente,"[0, 10]",10,0.254,hora local (UTC-5) por ciclo diurno de lluvia,-999
+pluv,35,p2,"Precipitacion del minuto, pluviometro 2",mm,intermitente,"[0, 10]",10,0.254,hora local (UTC-5) por ciclo diurno de lluvia,-999

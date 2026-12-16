@@ -165,7 +165,7 @@ def rolling_origin(y: pd.Series, intermittent: bool = False, first_origin: str =
             preds["snaive"] = (p, q)
         if "persist" in models:
             p = persistence(train)
-            preds["persist"] = (p, None)
+            preds["persist"] = (p, None, np.full(H, float(p[0] > 0)) if intermittent else None)
         if "ets" in models and not intermittent:
             try:
                 preds["ets"] = ets_forecast(train)
@@ -179,7 +179,9 @@ def rolling_origin(y: pd.Series, intermittent: bool = False, first_origin: str =
             preds["gbm"] = (out["point"], {k: out[k] for k in QUANTILES}, out.get("p_rain"))
         if climatology and intermittent:
             clim = train.groupby(train.index.hour).mean()
-            preds["clim"] = (np.array([clim.get(t.hour, np.nan) for t in times]), None)
+            pwet = (train.dropna() > 0).groupby(train.dropna().index.hour).mean()
+            preds["clim"] = (np.array([clim.get(t.hour, np.nan) for t in times]), None,
+                             np.array([pwet.get(t.hour, np.nan) for t in times]))
         scale_ok = None
         for name, val in preds.items():
             point, qs = val[0], val[1]
