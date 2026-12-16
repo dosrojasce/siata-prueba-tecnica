@@ -81,7 +81,7 @@ with tabs[0]:
         return ""
     st.dataframe(show.style.map(color, subset=["I1", "I2", "I3"]).format({"Completitud %": "{:.2f}", "Validez %": "{:.2f}"}),
                  use_container_width=True, hide_index=True)
-    st.caption("Los indicadores son por variable; el hueco de la radiacion (29 h el 9-10 abr) hace critica su continuidad aunque su completitud sea 98.8 %.")
+    st.caption("Los indicadores son por variable; el hueco de la radiacion (29 h el 8-9 abr) hace critica su continuidad aunque su completitud sea 98.8 %.")
     mensual = ind[(ind.periodo != "total")]
     sel = st.selectbox("Evolucion mensual de", ["completitud", "validez"], key="evo")
     fig = go.Figure()

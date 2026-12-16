@@ -129,5 +129,22 @@ def fig_relaciones():
     _save(fig, "fig5_relaciones.png")
 
 
+def fig_stl():
+    fig, ax = plt.subplots(2, 4, figsize=(12, 4.2))
+    names = {"met": "temperatura 367", "niv": "nivel 803", "pir": "radiacion 6004", "pluv": "lluvia 35 (intermitente)"}
+    for j, k in enumerate(names):
+        d = pd.read_parquet(OUT / "derived" / f"stl_{k}.parquet")
+        a = ax[0, j]; a.plot(d.index, d.y, color=GREY, lw=0.4, label="serie"); a.plot(d.index, d.trend, color=VERM, lw=1.2, label="tendencia")
+        a.set_title(names[k], fontsize=9); a.tick_params(axis="x", labelsize=7)
+        if j == 0: a.legend(frameon=False, fontsize=7)
+        ac = pd.read_csv(OUT / "tables" / "acf_pacf.csv"); ac = ac[ac.serie.str.startswith(k + ":")]
+        b = ax[1, j]; b.bar(ac.lag_h, ac.acf_bruta, color=GREY, width=0.8, label="ACF serie"); b.plot(ac.lag_h, ac.acf_residuo, color=BLUE, lw=1.2, label="ACF residuo STL")
+        b.axhline(ac.banda95.iloc[0], color="k", ls=":", lw=0.6); b.axhline(-ac.banda95.iloc[0], color="k", ls=":", lw=0.6)
+        b.set_xlabel("rezago (h)"); b.set_xticks([0, 24, 48, 72])
+        if j == 0: b.legend(frameon=False, fontsize=7)
+    _save(fig, "fig6_stl_acf.png")
+
+
 def make_all(data):
+    fig_stl()
     fig_completitud(); fig_ejemplos(data); fig_desfase(data); fig_pronostico(); fig_relaciones()

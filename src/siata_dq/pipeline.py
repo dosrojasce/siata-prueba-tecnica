@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import timeseries as tsx
 from . import profile as prof
 from . import qc, anomalies as an, events as evt, forecasting as fc, relations as rel, indicators as ind
 from .datasets import DATASETS, data_dir
@@ -171,6 +172,17 @@ def hourly_target(data, k):
     return fc.to_hourly(x, how, min_valid=45 if how == "mean" else 30), how
 
 
+def stage_timeseries(data):
+    """B2: STL, estacionariedad y autocorrelacion de la serie horaria elegida por estacion."""
+    rows, acs = [], []
+    for k in KEYS:
+        y, how = hourly_target(data, k)
+        r, ac, d = tsx.diagnostics(y, f"{k}:{DATASETS[k].primary}")
+        rows.append(r); acs.append(ac)
+        d.to_parquet(OUT / "derived" / f"stl_{k}.parquet")
+    _w(pd.DataFrame(rows), "ts_diagnosticos.csv"); _w(pd.concat(acs), "acf_pacf.csv")
+
+
 def stage_forecast(data, step_days=3, models_fast=False):
     """Tarea B: pronostico horario a 24 h con validacion de origen movil."""
     summ, byh = [], []
@@ -254,7 +266,7 @@ def load_all(base=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Ejecuta el analisis completo de la Parte 2")
     ap.add_argument("--data-dir", default=None, help="carpeta con los CSV crudos (por defecto SIATA_DATA_DIR o ./data)")
-    ap.add_argument("--stages", default="profile,quality,relations,forecast")
+    ap.add_argument("--stages", default="profile,quality,relations,timeseries,forecast")
     ap.add_argument("--step-days", type=int, default=3)
     a = ap.parse_args(argv)
     base = Path(a.data_dir) if a.data_dir else data_dir()
@@ -263,8 +275,9 @@ def main(argv=None):
     data = load_all(base)
     print(f"[load] {time.time()-t0:.0f}s", flush=True)
     if "profile" in stages: stage_profile(data); print("[profile] ok", flush=True)
-    if any(s in stages for s in ("quality", "relations", "forecast")): stage_quality(data); print("[quality] ok", flush=True)
+    if any(s in stages for s in ("quality", "relations", "forecast", "timeseries")): stage_quality(data); print("[quality] ok", flush=True)
     if "relations" in stages: print("[relations]", stage_relations(data), flush=True)
+    if "timeseries" in stages: stage_timeseries(data); print("[timeseries] ok", flush=True)
     if "forecast" in stages: stage_forecast(data, a.step_days)
     meta = {"generado": pd.Timestamp.now(tz="UTC").isoformat(), "stages": stages}
     (OUT / "run_info.json").write_text(json.dumps(meta, indent=2))

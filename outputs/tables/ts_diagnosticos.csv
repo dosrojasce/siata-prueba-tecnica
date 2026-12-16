@@ -1,0 +1,5 @@
+serie,n_horas,fuerza_estacional,fuerza_tendencia,adf_stat_bruta,adf_p_bruta,kpss_stat_bruta,kpss_p_bruta,conclusion_bruta,adf_stat_residuo_STL,adf_p_residuo_STL,kpss_stat_residuo_STL,kpss_p_residuo_STL,conclusion_residuo_STL,adf_stat_dif_24h,adf_p_dif_24h,kpss_stat_dif_24h,kpss_p_dif_24h,conclusion_dif_24h,ljungbox_p_residuo_lag24
+met:t,3624,0.84859,0.45185,-6.5349,9.6619e-09,0.49102,0.04369,ambigua (pruebas discrepan),-12.482,3.0744e-23,0.17968,0.1,estacionaria,-11.952,4.299e-22,0.012376,0.1,estacionaria,0
+niv:nivel,3531,0.21634,0.52863,-6.4081,1.9203e-08,0.41256,0.07174,estacionaria,-11.645,2.0989e-21,0.18286,0.1,estacionaria,-9.1884,2.1564e-15,0.0088597,0.1,estacionaria,0
+pir:radiacion,3578,0.83545,0.082931,-8.9594,8.3025e-15,1.9704,0.01,ambigua (pruebas discrepan),-11.602,2.6312e-21,0.27008,0.1,estacionaria,-13.503,2.9513e-25,0.0046839,0.1,estacionaria,0
+pluv:p1,3624,0.055111,0.014777,-49.893,0,0.045865,0.1,estacionaria,-27.865,0,0.33214,0.1,estacionaria,-18.445,2.1584e-30,0.0081725,0.1,estacionaria,4.5873e-29
