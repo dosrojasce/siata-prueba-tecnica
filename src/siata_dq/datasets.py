@@ -54,7 +54,7 @@ DATASETS: dict[str, Dataset] = {
         Variable("p", "Precipitacion del minuto", "mm", 0, 10, 10, "intermitente", 0.01),
     ), primary="t", tz_note="hora local (UTC-5) segun ciclo diurno"),
     "niv": Dataset("niv", 803, "Estacion_nivel_803_2025-12-01_2026-04-30.csv", (
-        Variable("nivel", "Nivel de la corriente", "cm (supuesto)", -5, 300, 40, resolution=0.1),
+        Variable("nivel", "Nivel de la corriente", "cm (supuesto)", -10, 100, 40, resolution=0.1),
     ), primary="nivel", tz_note="hora local (UTC-5) por coherencia con lluvia"),
     "pir": Dataset("pir", 6004, "Estacion_piranometro_6004_2025-12-01_2026-04-30.csv", (
         Variable("radiacion", "Radiacion solar global horizontal", "W/m²", 0, 1500, 900, resolution=0.01),
