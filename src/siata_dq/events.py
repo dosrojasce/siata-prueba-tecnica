@@ -6,12 +6,15 @@ from .anomalies import to_events
 
 SENSOR = ("rango", "salto", "congelado", "rad_sobre_ET", "rad_cero_dia", "vv_max<vv", "h_t_saturada", "regimen", "rad_noche", "p1_solo", "p2_solo", "lluvia_aislada")
 CONFIG = ("bajo_cero", "dv_con_calma")
+PHYS = ("rad_realce_nubes",)
 
 
 def _tipo(rules: list[str], stat_only: bool, ctx_rain: bool) -> tuple[str, str]:
     """Devuelve (tipo, justificacion). Heuristica transparente y ordenada por prioridad."""
     if any(r.endswith(":centinela") or r == "*:faltante" for r in rules):
         return "falla de comunicacion", "hueco de registro o centinela de ausencia (-999)"
+    if rules and all(r.split(":")[-1] in PHYS for r in rules):
+        return "evento fisico real (probable)", "radiacion 105-120 % de la extraterrestre: realce por nubes (documentado en la literatura); se conserva"
     if any(r.split(":")[-1] in CONFIG for r in rules) and not any(r.split(":")[-1] in SENSOR for r in rules):
         return "problema de configuracion", "valor sistematicamente fuera de la referencia (cero/offset) o direccion sin viento"
     if any(r.split(":")[-1] in SENSOR for r in rules):

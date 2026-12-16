@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from siata_dq import qc
+from siata_dq import qc, solar
 
 
 def mk(vals, start="2026-01-01 00:00"):
@@ -60,6 +60,9 @@ def test_solar_rules_flag_radiation_above_extraterrestrial_and_at_night():
     rad = pd.Series([800.0, 2000.0], index=idx)
     f = qc.rule_solar_coherence(rad, idx)
     assert f["rad_sobre_ET"].tolist() == [False, True]
+    mid = pd.Series([1.1 * float(solar.solar_elevation_and_et(idx[:1])[1].iloc[0])], index=idx[:1])   # 110 % de ET: realce por nubes
+    g = qc.rule_solar_coherence(mid, idx[:1])
+    assert g["rad_realce_nubes"].iloc[0] and not g["rad_sobre_ET"].iloc[0]
     rn = pd.Series([300.0], index=night)
     assert qc.rule_solar_coherence(rn, night)["rad_noche"].iloc[0]
 

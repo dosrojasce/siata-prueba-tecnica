@@ -1,9 +1,9 @@
 {
   "radiacion": {
     "n_eventos": 63,
-    "cambio_medio_obs": -5.316479289438052,
-    "cambio_medio_ref": -3.5030356428557097,
-    "p_valor_perm": 0.9050474762618691
+    "cambio_medio_obs": -5.421828622883319,
+    "cambio_medio_ref": -3.5182542785436617,
+    "p_valor_perm": 0.8985507246376812
   },
   "temperatura": {
     "n_eventos": 64,

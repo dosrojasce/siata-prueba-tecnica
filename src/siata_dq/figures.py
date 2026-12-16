@@ -49,11 +49,15 @@ def fig_ejemplos(data):
         m = seg[seg.calidad == c]; a.scatter(m.index, m.nivel, s=2, color=col, label=f"calidad {c}")
     a.set_title("Nivel 803: meseta ~165 (1350 min)\nmarcada 151; valores negativos 1504", fontsize=9); a.set_ylabel("nivel (cm, supuesto)"); a.legend(markerscale=4, frameon=False)
     a.tick_params(axis="x", rotation=30)
-    p = data["pir"]["reg"]; seg = p.loc["2026-01-13 11:00":"2026-01-13 22:00"]
+    p = data["pir"]["reg"]
+    e_all, et_all = solar_elevation_and_et(p.index)
+    ratio = (p.radiacion / et_all.set_axis(p.index).where(et_all.set_axis(p.index) > 300)).where(p.calidad == 1583)
+    day = ratio.idxmax().normalize()               # dia con el peor caso (radiacion / extraterrestre maxima)
+    seg = p.loc[day + pd.Timedelta(hours=11): day + pd.Timedelta(hours=22)]
     e, et = solar_elevation_and_et(seg.index)
-    a = ax[1]; a.plot(seg.index, seg.radiacion, color=BLUE, lw=0.7, label="medida"); a.plot(seg.index, et.values * 1.05, color=GREY, ls="--", label="1.05 x extraterrestre")
+    a = ax[1]; a.plot(seg.index, seg.radiacion, color=BLUE, lw=0.7, label="medida"); a.plot(seg.index, et.values * 1.2, color=GREY, ls="--", label="1.2 x extraterrestre (techo)"); a.plot(seg.index, et.values, color=GREY, ls=":", label="extraterrestre")
     m = seg[seg.calidad == 1583]; a.scatter(m.index, m.radiacion, s=6, color=VERM, label="calidad 1583", zorder=3)
-    a.set_title("Piranometro 6004: valores sobre el techo\nfisico (cod. 1583)", fontsize=9); a.set_ylabel("W/m²"); a.legend(frameon=False, fontsize=7)
+    a.set_title("Piranometro 6004: picos > extraterrestre\n(cod. 1583): realce por nubes o error", fontsize=9); a.set_ylabel("W/m²"); a.legend(frameon=False, fontsize=7)
     a.tick_params(axis="x", rotation=30)
     q = data["pluv"]["reg"]; seg = q.loc["2025-12-01 22:40":"2025-12-01 23:20"]
     a = ax[2]; a.vlines(seg.index, 0, seg.p1.clip(lower=0), color=BLUE, lw=3, label="p1"); a.vlines(seg.index + pd.Timedelta(seconds=15), 0, seg.p2.clip(lower=0), color=ORANGE, lw=3, label="p2")
@@ -93,7 +97,7 @@ def fig_pronostico():
     a.set_ylabel("MASE (menor = mejor)"); a.legend(frameon=False, fontsize=7); a.set_title("Error escalado, origen movil (20 origenes)", fontsize=9)
     a = ax[1]
     for i, mod in enumerate(["snaive", "ets", "gbm"]):
-        v = [m[(m.dataset == d) & (m.modelo == mod)].cobertura80.values[0] for d in ds + ["pluv"]]
+        v = [(lambda q: q.cobertura80.values[0] if len(q) else np.nan)(m[(m.dataset == d) & (m.modelo == mod)]) for d in ds + ["pluv"]]
         a.bar(np.arange(4) + i * 0.27, v, 0.27, color=cols[mod], label=mod)
     a.axhline(0.8, color="k", lw=0.8, ls="--"); a.set_xticks(np.arange(4) + 0.27); a.set_xticklabels(["temp.", "nivel", "rad.", "lluvia"])
     a.set_ylabel("cobertura observada del intervalo 80 %"); a.set_ylim(0, 1.05); a.set_title("Calibracion: ideal = 0.80 (linea)", fontsize=9)

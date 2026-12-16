@@ -67,7 +67,8 @@ def rule_solar_coherence(rad: pd.Series, index_utc: pd.DatetimeIndex) -> dict[st
     elev, et = elev.set_axis(rad.index), et.set_axis(rad.index)
     return {
         "rad_noche": (rad > 5) & (elev < -3),               # radiacion con el sol bajo el horizonte
-        "rad_sobre_ET": rad > et * 1.05 + 5.0,               # supera la irradiancia extraterrestre (+5 %): fisicamente imposible
+        "rad_sobre_ET": rad > et * 1.20 + 5.0,               # >120 % de la irradiancia extraterrestre: imposible incluso con realce por nubes
+        "rad_realce_nubes": (rad > et * 1.05 + 5.0) & ~(rad > et * 1.20 + 5.0),   # 105-120 %: posible realce por bordes de nube (real, se conserva)
         "rad_cero_dia": (rad <= 0) & (elev > 25),           # 0 con el sol alto (sensor tapado/desconectado)
     }
 
@@ -110,7 +111,7 @@ def any_flag(flags: pd.DataFrame, exclude=("*:faltante",)) -> pd.Series:
 
 
 # Reglas "graves" (el valor es fisica o logicamente inaceptable) frente a "advertencias" (revisar/contextualizar).
-ADVISORY = ("lluvia_aislada", "p1_solo", "p2_solo", "bajo_cero", "dv_con_calma", "p:congelado")
+ADVISORY = ("rad_realce_nubes", "lluvia_aislada", "p1_solo", "p2_solo", "bajo_cero", "dv_con_calma", "p:congelado")
 
 
 def hard_flags(flags: pd.DataFrame) -> pd.DataFrame:
