@@ -9,10 +9,14 @@ CONFIG = ("bajo_cero", "dv_con_calma")
 PHYS = ("rad_realce_nubes",)
 
 
-def _tipo(rules: list[str], stat_only: bool, ctx_rain: bool) -> tuple[str, str]:
+def _tipo(rules: list[str], stat_only: bool, ctx_rain: bool, miss_frac: float = 0.0) -> tuple[str, str]:
     """Devuelve (tipo, justificacion). Heuristica transparente y ordenada por prioridad."""
-    if any(r.endswith(":centinela") or r == "*:faltante" for r in rules):
+    comm = [r for r in rules if r.endswith(":centinela") or r == "*:faltante"]
+    others = [r for r in rules if r not in comm]
+    # comunicacion si el evento es sobre todo ausencia de registro; si un hueco corto cae dentro de una meseta/otra falla, manda la otra
+    if comm and (not others or miss_frac >= 0.5):
         return "falla de comunicacion", "hueco de registro o centinela de ausencia (-999)"
+    rules = others
     if rules and all(r.split(":")[-1] in PHYS for r in rules):
         return "evento fisico real (probable)", "radiacion 105-120 % de la extraterrestre: realce por nubes (documentado en la literatura); se conserva"
     if any(r.split(":")[-1] in CONFIG for r in rules) and not any(r.split(":")[-1] in SENSOR for r in rules):
@@ -41,9 +45,10 @@ def build_events(key: str, flags: pd.DataFrame, stat: dict[str, pd.Series], rain
         fseg = flags.loc[seg]
         fired = [c for c in cols if fseg[c].any()]
         stat_fired = [n for n, s in stat.items() if s.loc[seg].any()]
-        stat_only = len([c for c in fired if c != "*:faltante"]) == 0
+        stat_only = len(fired) == 0
         ctx = bool(rain_ctx.loc[seg].any()) if rain_ctx is not None else False
-        tipo, why = _tipo(fired, stat_only, ctx)
+        miss = float(fseg["*:faltante"].mean()) if "*:faltante" in fseg else 0.0
+        tipo, why = _tipo(fired, stat_only, ctx, miss)
         code = None
         if label_code is not None:
             vc = label_code.loc[seg].dropna()

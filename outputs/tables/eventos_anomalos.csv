@@ -412,7 +412,7 @@ estacion,estacion_clave,inicio,fin,minutos,variables,reglas,modelos,tipo,justifi
 803,niv,2025-12-02 15:07:00,2025-12-02 15:15:00,9,-,-,MAD_nivel,evento fisico real (probable),extremo estadistico que cumple todas las reglas fisicas; se conserva (revisar),1502,baja
 803,niv,2025-12-02 17:31:00,2025-12-02 17:34:00,4,nivel,nivel:bajo_cero,-,problema de configuracion,valor sistematicamente fuera de la referencia (cero/offset) o direccion sin viento,1504,baja
 803,niv,2025-12-02 18:10:00,2025-12-03 06:15:00,726,nivel,nivel:rango;nivel:salto;nivel:bajo_cero,regimen_nivel;IsolationForest,falla de sensor,"viola una regla fisica/estructural (rango, salto, congelado, coherencia)",151,alta
-803,niv,2025-12-03 14:43:00,2025-12-04 14:46:00,1444,nivel,*:faltante;nivel:rango;nivel:salto;nivel:bajo_cero,regimen_nivel;MAD_nivel;IsolationForest,falla de comunicacion,hueco de registro o centinela de ausencia (-999),151,alta
+803,niv,2025-12-03 14:43:00,2025-12-04 14:46:00,1444,nivel,*:faltante;nivel:rango;nivel:salto;nivel:bajo_cero,regimen_nivel;MAD_nivel;IsolationForest,falla de sensor,"viola una regla fisica/estructural (rango, salto, congelado, coherencia)",151,alta
 803,niv,2025-12-05 13:57:00,2025-12-05 14:05:00,9,-,-,IsolationForest,evento fisico real (probable),extremo estadistico que cumple todas las reglas fisicas; se conserva (revisar),1502,baja
 803,niv,2025-12-05 14:46:00,2025-12-05 15:02:00,17,-,-,MAD_nivel;IsolationForest,evento fisico real (probable),extremo estadistico que cumple todas las reglas fisicas; se conserva (revisar),1502,media
 803,niv,2025-12-05 16:15:00,2025-12-05 16:15:00,1,nivel,nivel:bajo_cero,-,problema de configuracion,valor sistematicamente fuera de la referencia (cero/offset) o direccion sin viento,1504,baja

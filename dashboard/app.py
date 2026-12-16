@@ -189,8 +189,10 @@ with tabs[2]:
     cnt = f.groupby(["estacion", "tipo"]).size().reset_index(name="eventos")
     cnt["estacion"] = cnt.estacion.astype(str)
     fig = go.Figure()
+    TIPO_COL = {"falla de sensor": "#D55E00", "falla de comunicacion": "#999999", "problema de configuracion": "#E69F00",
+                "evento fisico real (probable)": "#0072B2", "indeterminado": "#CC79A7"}
     for tp, g in cnt.groupby("tipo"):
-        fig.add_bar(x=g.estacion, y=g.eventos, name=tp)
+        fig.add_bar(x=g.estacion, y=g.eventos, name=tp, marker_color=TIPO_COL.get(tp))
     fig.update_layout(barmode="stack", height=260, margin=dict(t=10), xaxis_title="Estacion", yaxis_title="eventos", xaxis_type="category")
     st.plotly_chart(fig, use_container_width=True)
     st.dataframe(f.sort_values(["severidad", "minutos"], ascending=[True, False])[
