@@ -9,10 +9,12 @@ Repositorio unico con las dos partes de la evaluacion:
 
 Calidad de datos y series de tiempo hidrometeorologicas de 4 estaciones SIATA (1-dic-2025 a 30-abr-2026, 1 min). Paquete Python modular (`siata_dq`), pruebas automaticas, pipeline reproducible y dashboard (Streamlit).
 
-- Uso de IA (ambas partes): [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md).
+**Hallazgos principales:** el piranometro registra en UTC y el resto en hora local (corregirlo sube r radiacion–temperatura de 0,49 a 0,71); el nivel 803 tiene mesetas imposibles; hay huecos largos (hasta ~29 h en el piranometro); la lluvia no se pronostica con habilidad util y se declara. Detalle en el [resumen ejecutivo](docs/RESUMEN_EJECUTIVO.md).
+
+![Dashboard: salud de la red](docs/capturas/01_salud_red.png)
 
 - **Resumen ejecutivo (≤ 2 paginas): [`docs/RESUMEN_EJECUTIVO.md`](docs/RESUMEN_EJECUTIVO.md)**
-- Manifiesto de uso de IA: [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md)
+- **Manifiesto de uso de IA (ambas partes): [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md)**
 - Diccionario reconstruido y supuestos: [`docs/diccionario_y_supuestos.md`](docs/diccionario_y_supuestos.md)
 - Propuesta de pipeline en la nube (media pagina): [`docs/pipeline_nube.md`](docs/pipeline_nube.md)
 - Indicadores de calidad: ficha oficial en [`parte1/02_indicadores.md`](parte1/02_indicadores.md); implementacion y diferencias en [`docs/indicadores.md`](docs/indicadores.md)
@@ -28,7 +30,7 @@ Los CSV originales son de uso exclusivo de la evaluacion y estan en `.gitignore`
 python -m venv .venv && source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 export SIATA_DATA_DIR=/ruta/a/los/csv                      # Windows (PowerShell): $env:SIATA_DATA_DIR="C:\ruta"
-python scripts/run_pipeline.py        # A, B, C, D: tablas y datos derivados en outputs/ (~5 min; el pronostico es lo mas lento)
+python scripts/run_pipeline.py        # A, B, C, D: tablas y datos derivados en outputs/ (~10 min; el pronostico es lo mas lento)
 python scripts/make_figures.py        # figuras del resumen ejecutivo (outputs/figures)
 pytest                                # 24 pruebas (reglas de QC, geometria solar, anti-fuga del pronostico, indicadores I1–I3)
 streamlit run dashboard/app.py        # dashboard (un solo comando; NO requiere los CSV crudos)
