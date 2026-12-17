@@ -3,7 +3,7 @@
 **En una frase:** usé Claude (Anthropic) como agente de programación y redacción para cubrir el volumen de la prueba, y asumí yo lo que más pesa en calidad de datos: fijar el criterio, exigir evidencia, someter el resultado a una revisión adversarial, comprobarlo en un entorno limpio y decidir qué se afirma y qué no. **No presento el código ni los textos como escritos a mano.** Sí respondo por cada decisión técnica y puedo explicarla y modificarla.
 
 ## 1. Qué hizo la IA (sin adornos)
-- **Herramienta:** Claude (Sonnet 5.5) como agente de programación en una sesión de proyecto de claude.ai, con terminal, los cuatro CSV y el PDF del enunciado. La Parte 1 la redactó otra sesión de Claude; su registro propio está en [`parte1/NOTAS_IA.md`](parte1/NOTAS_IA.md).
+- **Herramienta:** Claude (Sonnet 5.5) como agente de programación en una sesión de proyecto de claude.ai, con terminal, los cuatro CSV y el PDF del enunciado. La Parte 1 la redactó otra sesión de Claude, con búsqueda web, navegador integrado y consultas a los CSV; su estado de verificación está en la sección 4.
 - **Qué escribió:** el código (`src/siata_dq`, `scripts/`, `dashboard/app.py`), las 24 pruebas, los análisis y los borradores de los textos de ambas partes. El historial de commits lo refleja (autoría de Claude y trailer `Co-Authored-By`).
 
 ## 2. Qué decidí y dirigí yo
@@ -34,6 +34,8 @@ Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo d
   - la regla de valor congelado marcaba humedad 100 % sostenida y lluvia constante, que son plausibles;
   - **el dashboard mostraba indicadores y umbrales distintos a los de mi ficha 1.3** (se corrigió y se añadió «n/a» donde no hay referencia);
   - el informe de 1.9 afirmaba más de lo comprobado; se corrigió con la prueba con sesión.
+- **Parte 1, qué se comprobó:** el código de 1.4 (Python y SQL/DuckDB) da 99,950 % en la estación 35 con `calidad_ok = {1, 2}`, y 98,001 % (piranómetro) y 87,860 % (nivel) con `{1}`; las cifras de los CSV citadas (7 registros con −999, máximo horario de 43,18 mm el 2026-04-03 16:00, 11 minutos con diferencia p1–p2 mayor que una pulsada); los hallazgos del portal (1.9) con navegador y peticiones HTTP, repetidos el 17-dic-2026 con sesión iniciada.
+- **Parte 1, qué NO se verificó** (está marcado en los textos): el título exacto de OMM-No. 1131; la asignación de organismos líderes de los pilares de Early Warnings for All (conocimiento general); las normas colombianas más allá de la Ley 1581 y su decreto (citadas de memoria; no es asesoría jurídica); las normas ISO de pago (descritas, no leídas); la descarga del portal DHIME del IDEAM; y los umbrales, semáforos, RPO/RTO y costos, que son propuestas sin calibrar con datos de operación de SIATA.
 - **Limitaciones que declaro:** los códigos de `calidad` y las unidades son inferencias con nivel de confianza, sin diccionario oficial; varios umbrales de reglas se ajustaron mirando la etiqueta débil `calidad`, por lo que la precisión y exhaustividad reportadas son **optimistas**; los intervalos del pronóstico no están calibrados (GBM cubre 69 % en vez de 80 % en temperatura); solo hay 5 meses de datos y no hay coordenadas; la numeración de banderas de la Parte 1 y de la Parte 2 no se unificó (hay tabla de correspondencia).
 
 ## 5. Lo que puedo explicar y modificar en vivo

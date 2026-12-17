@@ -13,7 +13,6 @@ Respuestas a las preguntas 1.1 a 1.12 de la *Prueba técnica, Profesional en Cie
 | [`07_early_warnings.md`](07_early_warnings.md) | 1.10 | 10 | Early Warnings for All, cadena de alerta, ejemplo con la estación pluviométrica 35, indicadores y comunicación de la incertidumbre. |
 | [`08_referentes.md`](08_referentes.md) | 1.11 | 10 | IDEAM (nacional) y NOAA MADIS (internacional): tabla comparativa, tres prácticas adoptables, fuentes. |
 | [`09_vacios.md`](09_vacios.md) | 1.12 | 5 | Seis vacíos priorizados con una acción cada uno. |
-| [`NOTAS_IA.md`](NOTAS_IA.md) | n. a. | n. a. | Qué se apoyó en IA y qué se verificó (insumo del manifiesto `MANIFIESTO_IA.md`). |
 
 ## Convenciones y supuestos generales
 

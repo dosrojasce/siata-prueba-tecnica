@@ -9,7 +9,7 @@ Repositorio unico con las dos partes de la evaluacion:
 
 Calidad de datos y series de tiempo hidrometeorologicas de 4 estaciones SIATA (1-dic-2025 a 30-abr-2026, 1 min). Paquete Python modular (`siata_dq`), pruebas automaticas, pipeline reproducible y dashboard (Streamlit).
 
-- Uso de IA: [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md) (Parte 2 y consolidado) y [`parte1/NOTAS_IA.md`](parte1/NOTAS_IA.md) (Parte 1).
+- Uso de IA (ambas partes): [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md).
 
 - **Resumen ejecutivo (≤ 2 paginas): [`docs/RESUMEN_EJECUTIVO.md`](docs/RESUMEN_EJECUTIVO.md)**
 - Manifiesto de uso de IA: [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md)
@@ -64,9 +64,6 @@ outputs/        tables/ (CSV), derived/ (Parquet agregados), figures/      docs/
 
 ## Limitaciones conocidas
 Sin diccionario oficial (unidades y codigos inferidos con nivel de confianza), sin coordenadas de estaciones, 5 meses de datos (sin estacionalidad anual), una estacion por tipo de sensor, validacion de pronostico solo sobre los 2 ultimos meses (60 dias). Con mas tiempo: calibrar intervalos (conformal), STL multi-estacional del pronostico, mapa de la red y resolucion de 1 min en el dashboard.
-
-## Publicacion
-Plazo: sabado 19-dic-2026, 11:00 a. m. (hora de Colombia); repositorio **publico** de GitHub; enviar el enlace a jipadillab@eafit.edu.co con el nombre completo en el asunto. Solo cuentan los commits anteriores al plazo.
 
 ## Parte 1: reproducir el calculo de la pregunta 1.4
 ```bash
