@@ -1,6 +1,6 @@
 # 6. Auditoría del repositorio y portal de datos de SIATA (Pregunta 1.9)
 
-**Fecha de la revisión:** 16 de diciembre de 2026, con un navegador sin sesión iniciada (no se registró cuenta). **Alcance:** sitio institucional (`siata.gov.co/sitio_web`), geoportal (`siata.gov.co/siata_nuevo`) y repositorio de datos geotécnicos DAGRD–SIATA (`siata.gov.co/geotecnia/DAGRD/datos_sensores/`). **Perspectivas:** ciudadano, investigador y desarrollador. **Límites:** no se creó una cuenta (el registro pide cédula y otros datos personales), así que **no se sabe** si la sección de descarga (deshabilitada sin sesión, H1) se comporta distinto con una; no se evaluó nada tras el registro (ver la última subsección). Los hallazgos con evidencia verificable están separados de las inferencias.
+**Fecha de la revisión:** 16 de diciembre de 2026, con un navegador sin sesión iniciada (no se registró cuenta). **Alcance:** sitio institucional (`siata.gov.co/sitio_web`), geoportal (`siata.gov.co/siata_nuevo`) y repositorio de datos geotécnicos DAGRD–SIATA (`siata.gov.co/geotecnia/DAGRD/datos_sensores/`). **Perspectivas:** ciudadano, investigador y desarrollador. **Límites:** la sección de descarga está deshabilitada **también con sesión iniciada** (probado el 17-dic-2026, ver la última subsección); no se evaluó ningún otro módulo tras el login. Los hallazgos con evidencia verificable están separados de las inferencias.
 
 ## Hallazgos con evidencia
 
@@ -41,7 +41,7 @@
 
 ## Reverificación del 17 de diciembre de 2026 (con capturas)
 
-Se repitieron todas las comprobaciones con un navegador automatizado (Chromium/Playwright, sin sesión) y se guardaron capturas en [`evidencia_portal/`](evidencia_portal/). **Los hallazgos se mantienen.** Lo que **no se comprobó**: el comportamiento con una sesión iniciada. No se creó una cuenta (el registro pide datos personales, incluida la cédula), así que **no se sabe** si el aviso «deshabilitada» o los errores 404 y 500 aparecen también con sesión. Ver la última subsección.
+Se repitieron todas las comprobaciones con un navegador automatizado (Chromium/Playwright, sin sesión) y se guardaron capturas en [`evidencia_portal/`](evidencia_portal/). **Los hallazgos se mantienen.** Estas comprobaciones se hicieron primero sin sesión; **se repitieron con sesión iniciada y el resultado es el mismo** (ver la última subsección).
 
 | Comprobación | Resultado 17-dic-2026 | Evidencia |
 |---|---|---|
@@ -55,9 +55,14 @@ Se repitieron todas las comprobaciones con un navegador automatizado (Chromium/P
 
 Comandos para repetirlo: `curl -sI <URL>` (códigos y `Last-Modified`); las capturas se generaron con Playwright (`page.goto(url)` + `page.screenshot`).
 
-### ¿El bloqueo se debe a no tener cuenta?
+### ¿El bloqueo se debe a no tener cuenta? (probado con sesión, 17-dic-2026)
 
-* **Qué se observó:** el portal sí ofrece **registro abierto** («Crea tu cuenta», con campos nombre, apellido, usuario, correo, contraseña, cédula, ocupación, país, departamento y ciudad; en el HTML ningún campo está marcado como obligatorio, pero no se probó el envío) y no se vio cobro ni condiciones de acceso. La guía de usuario dice que *Descargar información* es el «portal de descarga de los datos históricos» y que, para datos adicionales, se escriba a `solicitud.datos@siata.gov.co`.
-* **Qué NO se comprobó:** el menú *Descargar información* muestra el modal «Página deshabilitada» **sin haber iniciado sesión**; no hay evidencia de que con sesión se comporte distinto, y el aviso («deshabilitada temporalmente») no menciona la autenticación. Es una **hipótesis, no un hallazgo**: la sección puede estar apagada para todos, o redirigir a otro sitio con sesión.
-* **Los errores 404 y 500:** son respuestas del servidor a peticiones directas a una URL; un 404 de ruta inexistente y un 500 de error interno normalmente no dependen de la sesión, pero esto tampoco se verificó con una.
-* **Qué haría falta:** registrar una cuenta propia con datos reales de la persona (nombre, correo, cédula, ocupación); lo debe hacer **la persona candidata**, no el asistente. Después: iniciar sesión, abrir *Descargar información*, anotar el resultado (captura y fecha) y repetir la visita a `monitoreo`. Si cambia algo, H1 pasa de «deshabilitada para todos» a «depende de la sesión» y debe reescribirse; si no cambia, la hipótesis queda descartada y H1 se refuerza. Por coherencia con H6, conviene dar solo los datos estrictamente necesarios y decirlo en el informe.
+Se hizo la prueba con una cuenta propia ya registrada e iniciada por la persona candidata (el menú pasó de «Iniciar Sesión» a «Cerrar Sesión»). **Resultado: nada cambia con sesión.**
+
+| Comprobación con sesión | Resultado | Evidencia |
+|---|---|---|
+| Usuario → *Descargar información* | Mismo modal «Página deshabilitada. Esta sección ha sido deshabilitada temporalmente.» El enlace del menú apunta directamente a ese aviso (`#PaginaDeshabilitadaModal`): está **cableado en la página y no depende de la sesión** | [`08_con_sesion_descargar_deshabilitada.jpg`](evidencia_portal/08_con_sesion_descargar_deshabilitada.jpg) |
+| `…/sitio_web/index.php/monitoreo` | HTTP **500** | [`09_con_sesion_resultados.txt`](evidencia_portal/09_con_sesion_resultados.txt) |
+| `…/descarga_siata/…` (ruta antigua y raíz) | HTTP **404** | ídem |
+
+Conclusión: la hipótesis «el bloqueo se debe a no tener cuenta» queda **descartada**. Registrarse es gratuito y abierto (pide nombre, correo, cédula, ocupación y ubicación) pero **no desbloquea ninguna descarga**: el servicio de descarga histórica está fuera de servicio para todos los usuarios, sin fecha de regreso ni alternativa distinta del correo `solicitud.datos@siata.gov.co`. Esto refuerza H1 (ahora con sesión como control) y H6 (se solicita cédula para un registro que hoy no da acceso a datos). Límite: las peticiones HTTP se hicieron desde la página del geoportal con las credenciales del navegador; no se evaluó ningún otro módulo tras el login.

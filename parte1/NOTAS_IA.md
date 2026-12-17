@@ -34,7 +34,7 @@
 * **Normas colombianas** (Ley 1581 de 2012, Decreto 1377 de 2013 compilado en el Decreto 1074 de 2015, Ley 1712 de 2014, Ley 1523 de 2012): se confirmó la existencia de las dos primeras en fuentes oficiales por búsqueda; el resto y la compilación se citan de memoria. No es asesoría jurídica.
 * **Estándares ISO** (partes de ISO 8000, ISO/IEC 25012/25024, ISO 19115-1, ISO 19157-1): descritos de conocimiento general, no leídos (normas de pago).
 * **Portal DHIME del IDEAM:** no se probó su descarga; la comparación de 1.11 se basa en documentos oficiales.
-* **Registro y descarga en SIATA:** no se creó una cuenta (pide cédula y datos personales) ni se probó el portal con sesión; la auditoría 1.9 lo declara como límite y lista los pasos para hacerlo.
+* **Registro y descarga en SIATA:** la cuenta la registró e inició la persona candidata (la IA no ingresó credenciales ni datos personales); con esa sesión la IA repitió las comprobaciones el 17-dic-2026 y el resultado fue el mismo que sin sesión (ver 1.9).
 * **Significado de los códigos de `calidad`:** inferido como supuesto (1 = dato aceptable); no hay diccionario.
 * **Umbrales, semáforos, RPO/RTO, costos relativos:** son propuestas de criterio; no se calibraron con datos de operación de SIATA.
 

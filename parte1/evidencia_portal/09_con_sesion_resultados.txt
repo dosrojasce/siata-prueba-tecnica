@@ -1,0 +1,8 @@
+Prueba CON sesion iniciada (17-dic-2026, ~13:45 UTC; la sesion la inicio la persona candidata en el navegador de la prueba; no se registran credenciales)
+Indicador de sesion activa: el menu de usuario muestra "Cerrar Sesion" (antes de iniciar mostraba "Iniciar Sesion").
+- Menu Usuario -> "Descargar informacion": modal "Pagina deshabilitada. Esta seccion ha sido deshabilitada temporalmente." (igual que sin sesion). El enlace apunta a #PaginaDeshabilitadaModal, es decir, el aviso esta cableado en la pagina y no depende de la sesion. Captura: 08_con_sesion_descargar_deshabilitada.jpg
+- GET https://siata.gov.co/sitio_web/index.php/monitoreo (credenciales del navegador incluidas): HTTP 500
+- GET https://siata.gov.co/descarga_siata/index.php/index2/login/cerrar_sesion : HTTP 404
+- GET https://siata.gov.co/descarga_siata/ : HTTP 404
+- GET https://siata.gov.co/sitio_web/index.php/tutoriales : HTTP 200
+Limite: las peticiones se hicieron con fetch desde la pagina del geoportal; si la cookie de sesion estuviera limitada a otra ruta del dominio, no se habria enviado a /sitio_web/ (poco probable para un 500 de servidor).
