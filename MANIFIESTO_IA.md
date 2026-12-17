@@ -43,7 +43,8 @@ Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo d
 - **Relaciones:** por qué una correlación puede ser espuria (ciclo diurno compartido), qué aportan Spearman e información mutua, y cómo se contrasta D5 por permutación.
 - **Cambios en vivo:** cambiar un umbral de semáforo o de regla, añadir una regla o un modelo y ejecutar `pytest` para comprobarlo.
 
-`[DONOBAN, escribe 3–5 líneas con tus palabras, solo lo que sea cierto: ¿ejecutaste tú mismo run_pipeline.py, pytest y streamlit run dashboard/app.py? ¿qué parte entiendes mejor y podrías defender hoy? ¿qué cambiaste o descartaste de lo que propuso la IA? ¿qué error detectaste tú y no la IA?]`
+Yo mismo ejecuté el pipeline completo (`run_pipeline.py`) y revisé el dashboard con los resultados. Me registré yo en el portal de SIATA para comprobar el bloqueo de la descarga.
+`[DONOBAN, completa solo lo que sea cierto: ¿ejecutaste también pytest? ¿qué parte entiendes mejor y podrías defender hoy? ¿qué cambiaste o descartaste de lo que propuso la IA? ¿qué error detectaste tú y no la IA?]`
 
 ## 6. Declaración
 El código, las pruebas, los análisis y los borradores de los textos fueron producidos por IA bajo mi dirección; la responsabilidad de revisarlos, entenderlos y sustentarlos es mía. En la entrevista presentaré el flujo completo, comentaré este manifiesto y modificaré el código en vivo.
