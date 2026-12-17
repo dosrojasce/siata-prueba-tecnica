@@ -4,7 +4,7 @@
 
 ## 1. Qué hizo la IA (sin adornos)
 - **Herramienta:** Claude (Sonnet 5.5) como agente de programación en una sesión de proyecto de claude.ai, con terminal, los cuatro CSV y el PDF del enunciado. La Parte 1 la redactó otra sesión de Claude, con búsqueda web, navegador integrado y consultas a los CSV; su estado de verificación está en la sección 4.
-- **Qué escribió:** el código (`src/siata_dq`, `scripts/`, `dashboard/app.py`), las 24 pruebas, los análisis y los borradores de los textos de ambas partes. El historial de commits lo refleja (autoría de Claude y trailer `Co-Authored-By`).
+- **Qué escribió:** el código (`src/siata_dq`, `scripts/`, `dashboard/app.py`), las 25 pruebas, los análisis y los borradores de los textos de ambas partes. El historial de commits lo refleja (autoría de Claude y trailer `Co-Authored-By`).
 
 ## 2. Qué decidí y dirigí yo
 1. **Un solo repositorio coherente.** Exigí que la Parte 1 y la Parte 2 fueran una sola propuesta: los indicadores diseñados en las fichas 1.3 deben ser los que muestra el dashboard (F2). Cuando no coincidían, pedí que se implementaran los de la ficha (completitud con guarda de hueco máximo, conformidad con reglas, consistencia con referencia independiente) y que los umbrales fueran uno solo.
@@ -28,7 +28,7 @@ Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo d
 | **Dirección del viento como variable circular** | Promediar grados | La media aritmética da 178° y la circular 311° | `viento_estadistica_circular.csv` |
 
 ## 4. Qué se verificó y qué errores se encontraron
-- **Verificado de forma independiente** (clon limpio): las 24 pruebas pasan; los SHA-256 de los CSV coinciden con los del enunciado; el pipeline completo corre de extremo a extremo (≈ 11 min) y reproduce las conclusiones, con diferencias de la tercera cifra decimal por plataforma y versiones; las 5 vistas del dashboard abren sin errores.
+- **Verificado de forma independiente** (clon limpio): las 25 pruebas pasan; los SHA-256 de los CSV coinciden con los del enunciado; el pipeline completo corre de extremo a extremo (≈ 11 min) y reproduce las conclusiones, con diferencias de la tercera cifra decimal por plataforma y versiones; las 5 vistas del dashboard abren sin errores.
 - **Errores encontrados y corregidos:**
   - ETS fallaba en silencio (se notó porque el modelo no aparecía en la tabla de métricas);
   - la regla de valor congelado marcaba humedad 100 % sostenida y lluvia constante, que son plausibles;
@@ -36,7 +36,7 @@ Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo d
   - el informe de 1.9 afirmaba más de lo comprobado; se corrigió con la prueba con sesión.
 - **Parte 1, qué se comprobó:** el código de 1.4 (Python y SQL/DuckDB) da 99,950 % en la estación 35 con `calidad_ok = {1, 2}`, y 98,001 % (piranómetro) y 87,860 % (nivel) con `{1}`; las cifras de los CSV citadas (7 registros con −999, máximo horario de 43,18 mm el 2026-04-03 16:00, 11 minutos con diferencia p1–p2 mayor que una pulsada); los hallazgos del portal (1.9) con navegador y peticiones HTTP, repetidos el 17-dic-2026 con sesión iniciada.
 - **Parte 1, qué NO se verificó** (está marcado en los textos): el título exacto de OMM-No. 1131; la asignación de organismos líderes de los pilares de Early Warnings for All (conocimiento general); las normas colombianas más allá de la Ley 1581 y su decreto (citadas de memoria; no es asesoría jurídica); las normas ISO de pago (descritas, no leídas); la descarga del portal DHIME del IDEAM; y los umbrales, semáforos, RPO/RTO y costos, que son propuestas sin calibrar con datos de operación de SIATA.
-- **Limitaciones que declaro:** los códigos de `calidad` y las unidades son inferencias con nivel de confianza, sin diccionario oficial; varios umbrales de reglas se ajustaron mirando la etiqueta débil `calidad`, por lo que la precisión y exhaustividad reportadas son **optimistas**; los intervalos del pronóstico no están calibrados (GBM cubre 69 % en vez de 80 % en temperatura); solo hay 5 meses de datos y no hay coordenadas; la numeración de banderas de la Parte 1 y de la Parte 2 no se unificó (hay tabla de correspondencia).
+- **Limitaciones que declaro:** los códigos de `calidad` y las unidades son inferencias con nivel de confianza, sin diccionario oficial; varios umbrales de reglas se ajustaron mirando la etiqueta débil `calidad`, por lo que la precisión y exhaustividad reportadas son **optimistas**; los intervalos originales del pronóstico no estaban calibrados (GBM cubría 69 % en vez de 80 % en temperatura); se aplicó una calibración conforme secuencial que los acerca al 80 % (71 → 87,5 % en esa serie), pero con solo 15 orígenes evaluables la cobertura es aproximada; solo hay 5 meses de datos y no hay coordenadas; la numeración de banderas de la Parte 1 y de la Parte 2 no se unificó (hay tabla de correspondencia).
 
 ## 5. Lo que puedo explicar y modificar en vivo
 - **Datos y calidad:** por qué el piranómetro está en UTC y cómo se midió; qué marca cada regla de `qc.py` y con qué umbral; por qué se ignoran el 0 en lluvia y radiación y el 100 % en humedad.

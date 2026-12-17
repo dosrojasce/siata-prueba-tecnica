@@ -69,3 +69,28 @@ def test_gbm_beats_or_matches_snaive_on_seasonal_signal_and_intervals_ordered():
     assert s.loc["gbm", "MAE"] < 1.5 * s.loc["snaive", "MAE"]
     g = f[f.modelo == "gbm"]
     assert (g.q10 <= g.q90 + 1e-9).mean() > 0.95
+
+
+def test_conformal_uses_only_finished_origins_and_widens_narrow_intervals():
+    import numpy as np, pandas as pd
+    from siata_dq.forecasting import conformal_cqr, coverage_report
+    rng = np.random.default_rng(0)
+    rows = []
+    for i, o in enumerate(pd.date_range("2026-03-01", periods=12, freq="D")):
+        for h in range(1, 25):
+            y = rng.normal(0, 1)
+            rows.append({"origen": o, "h": h, "tiempo": o + pd.Timedelta(hours=h), "y": y, "modelo": "gbm",
+                         "punto": 0.0, "q10": -0.3, "q50": 0.0, "q90": 0.3})   # intervalo demasiado estrecho
+    fc = pd.DataFrame(rows)
+    cal = conformal_cqr(fc, models=("gbm",), min_cal_origins=5)
+    # el primer origen evaluable tiene >=5 origenes de calibracion terminados (origen+24h <= origen actual)
+    assert cal.origen.min() >= pd.Timestamp("2026-03-01") + pd.Timedelta(days=5)
+    rep = coverage_report(cal).iloc[0]
+    assert rep.cobertura80_calibrada > rep.cobertura80_sin_calibrar + 0.2
+    assert rep.ancho_calibrado > rep.ancho_sin_calibrar
+    # perturbar el futuro de un origen no cambia la calibracion de origenes anteriores
+    fc2 = fc.copy(); fc2.loc[fc2.origen == fc2.origen.max(), "y"] += 100
+    a = conformal_cqr(fc, models=("gbm",), min_cal_origins=5)
+    b = conformal_cqr(fc2, models=("gbm",), min_cal_origins=5)
+    last = fc.origen.max()
+    assert np.allclose(a[a.origen < last].q90_cal.values, b[b.origen < last].q90_cal.values)

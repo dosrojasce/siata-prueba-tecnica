@@ -223,3 +223,50 @@ def by_horizon(fc: pd.DataFrame) -> pd.DataFrame:
     t = ok.groupby(["modelo", "h"]).agg(MAE=("err", "mean")).reset_index()
     cov = ok.dropna(subset=["q10"]).assign(c=lambda d: (d.y >= d.q10) & (d.y <= d.q90)).groupby(["modelo", "h"]).c.mean().rename("cobertura80").reset_index()
     return t.merge(cov, how="left", on=["modelo", "h"])
+
+
+# ---------------------------------------------------------------- calibracion conforme (B5)
+def conformal_cqr(fc: pd.DataFrame, models=("gbm", "ets", "snaive"), min_cal_origins: int = 5,
+                  level: float = 0.8, horizon: int = H) -> pd.DataFrame:
+    """Calibracion conforme dividida y SECUENCIAL (CQR, Romano et al. 2019) del intervalo q10-q90.
+
+    Para el origen o solo se usan como calibracion los origenes anteriores cuyo ultimo objetivo ya habia
+    ocurrido en o (origen_cal + horizonte <= o): nunca se mira al futuro. Puntaje de cada par (origen, h):
+    s = max(q10 - y, y - q90). Con n puntajes, Q es el cuantil de orden ceil((n+1)*level)/n; el intervalo
+    calibrado es [q10 - Q, q90 + Q] (Q puede ser negativo: estrecha un intervalo demasiado ancho).
+    Devuelve las filas evaluables (con al menos `min_cal_origins` origenes de calibracion) con columnas
+    q10_cal y q90_cal. La garantia de cobertura supone intercambiabilidad: en series temporales es aproximada."""
+    out = []
+    ok = fc.dropna(subset=["y", "q10", "q90"])
+    for name in models:
+        g = ok[ok.modelo == name].copy()
+        if g.empty:
+            continue
+        g["s"] = np.maximum(g.q10 - g.y, g.y - g.q90)
+        origins = sorted(g.origen.unique())
+        for o in origins:
+            cal_o = [c for c in origins if c + pd.Timedelta(hours=horizon) <= o]
+            if len(cal_o) < min_cal_origins:
+                continue
+            s = np.sort(g.loc[g.origen.isin(cal_o), "s"].values)
+            n = len(s)
+            k = min(int(np.ceil((n + 1) * level)), n)
+            Q = s[k - 1]
+            cur = g[g.origen == o].copy()
+            cur["q10_cal"] = cur.q10 - Q
+            cur["q90_cal"] = cur.q90 + Q
+            cur["Q"] = Q
+            out.append(cur)
+    return pd.concat(out) if out else pd.DataFrame()
+
+
+def coverage_report(cal: pd.DataFrame) -> pd.DataFrame:
+    """Cobertura y ancho 80 % antes y despues de calibrar, sobre las MISMAS filas evaluables."""
+    rows = []
+    for name, g in cal.groupby("modelo"):
+        rows.append({"modelo": name, "n": len(g), "origenes_evaluados": g.origen.nunique(),
+                     "cobertura80_sin_calibrar": float(((g.y >= g.q10) & (g.y <= g.q90)).mean()),
+                     "cobertura80_calibrada": float(((g.y >= g.q10_cal) & (g.y <= g.q90_cal)).mean()),
+                     "ancho_sin_calibrar": float((g.q90 - g.q10).mean()),
+                     "ancho_calibrado": float((g.q90_cal - g.q10_cal).mean())})
+    return pd.DataFrame(rows)

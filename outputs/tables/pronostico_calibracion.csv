@@ -1,0 +1,10 @@
+dataset,variable,modelo,n,origenes_evaluados,cobertura80_sin_calibrar,cobertura80_calibrada,ancho_sin_calibrar,ancho_calibrado
+met,t,ets,360,15,0.97778,0.85833,6.4617,4.2567
+met,t,gbm,360,15,0.71111,0.875,2.9548,3.6808
+met,t,snaive,360,15,0.83611,0.80556,3.7717,3.3425
+niv,nivel,ets,360,15,0.94722,0.83056,11.459,7.2527
+niv,nivel,gbm,360,15,0.83611,0.875,3.3596,3.7908
+niv,nivel,snaive,360,15,0.925,0.79722,5.7026,3.6733
+pir,radiacion,ets,344,15,0.96802,0.88663,796.56,506.74
+pir,radiacion,gbm,344,15,0.80233,0.81686,306.49,315.61
+pir,radiacion,snaive,336,14,0.77083,0.78571,297.78,324.9

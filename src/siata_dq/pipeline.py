@@ -219,6 +219,20 @@ def stage_forecast(data, step_days=3, models_fast=False):
     _w(pd.concat(byh), "pronostico_por_horizonte.csv")
 
 
+def stage_calibration():
+    """B5: calibracion conforme secuencial de los intervalos 80 % (lee los pronosticos ya generados)."""
+    rows = []
+    for k in KEYS:
+        if DATASETS[k].var(DATASETS[k].primary).kind == "intermitente":
+            continue   # lluvia: la distribucion tiene masa en 0; los cuantiles q10-q90 no son un intervalo util
+        f = pd.read_parquet(OUT / "derived" / f"pronostico_{k}.parquet")
+        r = fc.coverage_report(fc.conformal_cqr(f))
+        if len(r):
+            r.insert(0, "variable", DATASETS[k].primary); r.insert(0, "dataset", k); rows.append(r)
+    if rows:
+        _w(pd.concat(rows), "pronostico_calibracion.csv")
+
+
 def stage_relations(data):
     """Tarea D."""
     # --- D1 intra-dataset
@@ -296,6 +310,7 @@ def main(argv=None):
     if "relations" in stages: print("[relations]", stage_relations(data), flush=True)
     if "timeseries" in stages: stage_timeseries(data); print("[timeseries] ok", flush=True)
     if "forecast" in stages: stage_forecast(data, a.step_days)
+    if "calibration" in stages or "forecast" in stages: stage_calibration()
     meta = {"generado": pd.Timestamp.now(tz="UTC").isoformat(), "stages": stages}
     (OUT / "run_info.json").write_text(json.dumps(meta, indent=2))
     print(f"[done] {time.time()-t0:.0f}s")

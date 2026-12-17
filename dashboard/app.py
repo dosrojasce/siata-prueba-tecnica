@@ -179,6 +179,12 @@ with tabs[1]:
         m = csv("pronostico_metricas.csv")
         st.markdown("**Evaluacion con origen movil (sin fuga)** — menor es mejor; cobertura80 ideal = 0.80")
         st.dataframe(m[m.dataset == k].round(3), hide_index=True, width="stretch")
+        cc = csv("pronostico_calibracion.csv")
+        cc = cc[cc.dataset == k] if len(cc) else cc
+        if len(cc):
+            st.markdown("**Calibracion conforme del intervalo 80 %** (secuencial, solo con origenes ya terminados; sobre los mismos origenes evaluables)")
+            st.dataframe(cc.round(3), hide_index=True, width="stretch")
+            st.caption("Los intervalos mostrados arriba son los originales (sin calibrar); la tabla indica cuanto mejoraria la cobertura al calibrarlos. Con ~15 origenes autocorrelacionados la cobertura es aproximada.")
 
 # ------------------------------------------------------------------ F4 anomalias
 with tabs[2]:
