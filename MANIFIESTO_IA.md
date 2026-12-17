@@ -1,34 +1,49 @@
 # Manifiesto de uso de inteligencia artificial
 
-**En una frase:** usé Claude (Anthropic) como agente de programación y redacción para cubrir el volumen de la prueba, y asumí yo el papel que más importa en calidad de datos: fijar el criterio, exigir evidencia, someter el resultado a una revisión adversarial y decidir qué se afirma y qué no. No presento el código ni los textos como escritos a mano; sí respondo por ellos y puedo explicarlos y modificarlos.
+**En una frase:** usé Claude (Anthropic) como agente de programación y redacción para cubrir el volumen de la prueba, y asumí yo lo que más pesa en calidad de datos: fijar el criterio, exigir evidencia, someter el resultado a una revisión adversarial, comprobarlo en un entorno limpio y decidir qué se afirma y qué no. **No presento el código ni los textos como escritos a mano.** Sí respondo por cada decisión técnica y puedo explicarla y modificarla.
 
-## 1. Qué hizo la IA
-- **Herramienta:** Claude (modelo Sonnet 5.5) como agente de programación en una sesión de proyecto de claude.ai, con terminal, los cuatro CSV entregados y el PDF del enunciado. La Parte 1 la redactó otra sesión de Claude; su registro propio está en [`parte1/NOTAS_IA.md`](parte1/NOTAS_IA.md).
+## 1. Qué hizo la IA (sin adornos)
+- **Herramienta:** Claude (Sonnet 5.5) como agente de programación en una sesión de proyecto de claude.ai, con terminal, los cuatro CSV y el PDF del enunciado. La Parte 1 la redactó otra sesión de Claude; su registro propio está en [`parte1/NOTAS_IA.md`](parte1/NOTAS_IA.md).
 - **Qué escribió:** el código (`src/siata_dq`, `scripts/`, `dashboard/app.py`), las 24 pruebas, los análisis y los borradores de los textos de ambas partes. El historial de commits lo refleja (autoría de Claude y trailer `Co-Authored-By`).
 
-## 2. Cómo dirigí el trabajo (el criterio fue mío)
-1. **Un solo repositorio coherente.** Decidí mantener la Parte 1 y la Parte 2 como una sola propuesta: lo que se diseña en las fichas de indicadores (1.3) tiene que ser lo que muestra el dashboard (F2).
-2. **Revisión adversarial antes de entregar.** Pedí a la IA que auditara su propio trabajo como lo haría un evaluador exigente, requisito por requisito contra el PDF, y que fuera explícita con lo débil y lo que no se pudo responder. De esa auditoría salieron correcciones reales (sección 4).
-3. **Prueba como la haría el evaluador.** Exigí un clon limpio, entorno nuevo, instalación de dependencias, pruebas, regeneración completa del pipeline y apertura del dashboard, antes de dar nada por bueno.
-4. **Ninguna afirmación sin comprobar.** En la auditoría del portal (1.9) no se afirmó que el bloqueo de la descarga dependiera de no tener cuenta: lo comprobé registrándome e iniciando sesión yo mismo, y la IA repitió las pruebas con mi sesión. Resultado: «Descargar información» está deshabilitada también con sesión, `/monitoreo` da 500 y la ruta antigua da 404 (evidencia fechada en `parte1/evidencia_portal/`).
-5. **Revisión en una copia privada** del repositorio antes de preparar la versión que se envía.
+## 2. Qué decidí y dirigí yo
+1. **Un solo repositorio coherente.** Exigí que la Parte 1 y la Parte 2 fueran una sola propuesta: los indicadores diseñados en las fichas 1.3 deben ser los que muestra el dashboard (F2). Cuando no coincidían, pedí que se implementaran los de la ficha (completitud con guarda de hueco máximo, conformidad con reglas, consistencia con referencia independiente) y que los umbrales fueran uno solo.
+2. **Revisión adversarial.** Pedí que la IA auditara su propio trabajo como un evaluador exigente, requisito por requisito contra el PDF, diciendo qué estaba débil y qué no se pudo responder. De ahí salieron las correcciones de la sección 4.
+3. **Prueba como la haría el evaluador.** Exigí clon limpio, entorno nuevo, instalación, pruebas, regeneración completa del pipeline y apertura del dashboard antes de dar nada por bueno.
+4. **Ninguna afirmación sin comprobar.** En la auditoría del portal (1.9) no se afirmó que la descarga dependiera de no tener cuenta: la probé yo, con una cuenta propia en el portal (la IA nunca escribió credenciales), y la IA repitió las pruebas con mi sesión. Resultado: «Descargar información» sigue deshabilitada con sesión, `/monitoreo` da 500 y la ruta antigua da 404 (evidencia fechada en `parte1/evidencia_portal/`).
+5. **Revisión previa en una copia privada** del repositorio, y una versión final limpia (sin material de trabajo) para enviar.
+6. **Material para sustentar.** Pedí un documento de estudio técnico para entender y poder defender cada parte del trabajo; es mi material de preparación y no forma parte de la entrega.
 
-## 3. Qué delegué y qué no
-- **Delegué** el volumen: escribir código, pruebas y borradores (4 conjuntos × 6 tareas), y el cálculo repetitivo.
-- **No delegué** (ni podía hacerse sin SIATA): decidir qué se presenta como hallazgo, qué supuestos se declaran (zona horaria, unidades, significado de `calidad`, umbrales) y qué no se puede afirmar con estos datos; y validar la solución con el equipo de SIATA.
+## 3. Decisiones técnicas que respondo (y por qué)
+Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo defenderlas. Cada una tiene su evidencia en `outputs/` o en `docs/`.
+
+| Decisión | Alternativa descartada | Por qué | Cómo se comprobó |
+|---|---|---|---|
+| **Llevar el piranómetro de UTC a hora local** (solo en memoria; los CSV no se tocan) | Cruzar las estaciones tal cual | La radiación «de noche» es 0 solo con desfase 0 contra la geometría solar; sin corregir, r(radiación, temperatura) = 0,49; corregido, 0,71 | `outputs/tables/desfase_piranometro.csv` y una prueba que recupera un desfase conocido |
+| **Marcar, no borrar** los extremos | Eliminar los valores extremos | Los extremos reales son lo que importa para alertar (43,18 mm/h el 3-abr-2026); se separan los graves de las advertencias | Reglas graves vs advertencias en `qc.py`; la lluvia coincide en p1 y p2 |
+| **Reglas deterministas y detección estadística/ML a la vez** (MAD móvil, Isolation Forest, cambio de régimen) | Solo una familia | Se complementan: las reglas son precisas pero ciegas a lo que no se escribió; el nivel tiene mesetas que un detector puntual no ve | Comparación contra `calidad` en `comparacion_enfoques.csv` |
+| **Tres indicadores no redundantes** y consistencia «n/a» donde no hay referencia | Un solo porcentaje de «calidad»; inventar una referencia | Tres dimensiones con tres acciones correctivas distintas; el hueco máximo evita que un promedio oculte un corte de 29 h | Pruebas de indicadores; semáforos del dashboard iguales a la ficha |
+| **Validación de pronóstico con origen móvil y MASE**, sin fuga | Partición única entrenamiento/prueba | Respeta el tiempo y compara con un ingenuo estacional | Prueba que altera todo lo posterior al origen y verifica que no cambia el pronóstico |
+| **Reportar que la lluvia no se pronostica bien** y que D5 no se sustenta | Presentar un resultado «bonito» | Brier 0,0506 frente a 0,0535 de la climatología; el nivel no responde con el signo esperado | `pronostico_metricas.csv`, `docs/pronostico_B6.md` |
+| **Dirección del viento como variable circular** | Promediar grados | La media aritmética da 178° y la circular 311° | `viento_estadistica_circular.csv` |
 
 ## 4. Qué se verificó y qué errores se encontraron
-- **Verificado de forma independiente** (clon limpio): las 24 pruebas pasan (incluida una anti-fuga que altera todo lo posterior al origen del pronóstico); los SHA-256 de los CSV coinciden con los del enunciado; el pipeline completo corre de extremo a extremo (≈ 11 min) y reproduce las conclusiones, con diferencias de la tercera cifra decimal por plataforma y versiones; las 5 vistas del dashboard abren sin errores.
+- **Verificado de forma independiente** (clon limpio): las 24 pruebas pasan; los SHA-256 de los CSV coinciden con los del enunciado; el pipeline completo corre de extremo a extremo (≈ 11 min) y reproduce las conclusiones, con diferencias de la tercera cifra decimal por plataforma y versiones; las 5 vistas del dashboard abren sin errores.
 - **Errores encontrados y corregidos:**
-  - el piranómetro estaba en UTC y el resto en hora local; sin corregirlo la correlación radiación–temperatura daba 0,49 en vez de 0,71;
-  - ETS fallaba en silencio (se notó porque el modelo no aparecía en la tabla) y se añadió la prueba anti-fuga;
+  - ETS fallaba en silencio (se notó porque el modelo no aparecía en la tabla de métricas);
   - la regla de valor congelado marcaba humedad 100 % sostenida y lluvia constante, que son plausibles;
-  - **el dashboard mostraba indicadores distintos a los de mi ficha 1.3 y con otros umbrales**: se implementó el indicador de consistencia con referencia independiente y se unificaron los umbrales (en la meteorológica y el nivel aparece «n/a» porque los datos no traen referencia; no se inventó una);
+  - **el dashboard mostraba indicadores y umbrales distintos a los de mi ficha 1.3** (se corrigió y se añadió «n/a» donde no hay referencia);
   - el informe de 1.9 afirmaba más de lo comprobado; se corrigió con la prueba con sesión.
-- **Limitaciones que declaro** (están en el repositorio): los códigos de `calidad` y las unidades son inferencias con nivel de confianza, sin diccionario oficial; varios umbrales de reglas se ajustaron mirando la etiqueta débil `calidad`, por lo que la precisión y exhaustividad reportadas son **optimistas**; los intervalos del pronóstico no están calibrados (GBM cubre 69 % en vez de 80 % en temperatura); solo hay 5 meses de datos y no hay coordenadas.
+- **Limitaciones que declaro:** los códigos de `calidad` y las unidades son inferencias con nivel de confianza, sin diccionario oficial; varios umbrales de reglas se ajustaron mirando la etiqueta débil `calidad`, por lo que la precisión y exhaustividad reportadas son **optimistas**; los intervalos del pronóstico no están calibrados (GBM cubre 69 % en vez de 80 % en temperatura); solo hay 5 meses de datos y no hay coordenadas; la numeración de banderas de la Parte 1 y de la Parte 2 no se unificó (hay tabla de correspondencia).
 
-## 5. Lo que aporto yo
-`[DONOBAN, escribe 4–6 líneas con tus palabras, solo lo que sea cierto. Preguntas guía: ¿qué parte de la solución entiendes mejor y podrías defender en vivo (por ejemplo la corrección de la zona horaria del piranómetro, la anti-fuga del pronóstico o los indicadores I1–I3)? ¿ejecutaste tú mismo run_pipeline.py, pytest y streamlit run dashboard/app.py? ¿qué cambiaste o descartaste de lo que propuso la IA? ¿qué error encontraste tú y no la IA?]`
+## 5. Lo que puedo explicar y modificar en vivo
+- **Datos y calidad:** por qué el piranómetro está en UTC y cómo se midió; qué marca cada regla de `qc.py` y con qué umbral; por qué se ignoran el 0 en lluvia y radiación y el 100 % en humedad.
+- **Indicadores:** cómo se calculan I1–I3, por qué un umbral es verde/amarillo/rojo, y cómo cambia I1 de la estación 35 de 98,60 % a 99,95 % si se acepta el código de calidad 2 (se cambia en `indicators.py`).
+- **Pronóstico:** qué es MASE, por qué origen móvil, qué hace el GBM por cuantiles y por qué la cobertura del 80 % no se cumple siempre.
+- **Relaciones:** por qué una correlación puede ser espuria (ciclo diurno compartido), qué aportan Spearman e información mutua, y cómo se contrasta D5 por permutación.
+- **Cambios en vivo:** cambiar un umbral de semáforo o de regla, añadir una regla o un modelo y ejecutar `pytest` para comprobarlo.
+
+`[DONOBAN, escribe 3–5 líneas con tus palabras, solo lo que sea cierto: ¿ejecutaste tú mismo run_pipeline.py, pytest y streamlit run dashboard/app.py? ¿qué parte entiendes mejor y podrías defender hoy? ¿qué cambiaste o descartaste de lo que propuso la IA? ¿qué error detectaste tú y no la IA?]`
 
 ## 6. Declaración
 El código, las pruebas, los análisis y los borradores de los textos fueron producidos por IA bajo mi dirección; la responsabilidad de revisarlos, entenderlos y sustentarlos es mía. En la entrevista presentaré el flujo completo, comentaré este manifiesto y modificaré el código en vivo.
