@@ -10,7 +10,7 @@ Usé inteligencia artificial en las dos partes de la prueba. El código, las pru
 - Definí el encargo y fui iterando sobre los resultados: pedí que las dos partes fueran una sola propuesta coherente (los indicadores de la ficha 1.3 son los que muestra el dashboard, con los mismos umbrales) y que cada respuesta se contrastara con los requisitos del enunciado.
 - **Qué se corrigió a partir de esa revisión:** el dashboard mostraba indicadores y umbrales distintos a los de la ficha 1.3 (se implementó el indicador de consistencia con referencia independiente y se unificaron los umbrales); el esquema de banderas de la Parte 1 y el de la Parte 2 diferían (se unificó); los intervalos de pronóstico no estaban calibrados (se aplicó calibración conforme secuencial); y el informe de 1.9 afirmaba más de lo comprobado (se rehízo con evidencia fechada y se acortó).
 - **Qué se descartó:** presentar como positivo lo que los datos no sustentan. El pronóstico de lluvia no mejora de forma útil a la climatología y la hipótesis D5 no se sustenta; así se reporta.
-- Portal (1.9): me registré e inicié sesión yo en el portal de SIATA. Con esa sesión, la IA repitió las pruebas de «Descargar información» y de `/monitoreo`, y yo intenté abrir `/monitoreo` en mi navegador, que tampoco cargó. Resultado: el bloqueo de la descarga no depende de la sesión.
+- Con una cuenta registrada por mí se repitieron las pruebas del portal (1.9) y el bloqueo de la descarga persiste.
 
 ## 3. Por qué
 - **Delegué el volumen:** escribir código, pruebas y borradores, y el cálculo repetitivo sobre cuatro conjuntos y seis tareas.
@@ -23,4 +23,4 @@ Usé inteligencia artificial en las dos partes de la prueba. El código, las pru
 - **Limitaciones:** los códigos de `calidad` y las unidades son inferencias con nivel de confianza, sin diccionario oficial; varios umbrales de reglas se ajustaron mirando la etiqueta débil `calidad`, por lo que la precisión y la exhaustividad reportadas son optimistas; la calibración de los intervalos es aproximada (15 orígenes evaluables); solo hay 5 meses de datos y no hay coordenadas. En la Parte 1 hay referencias no verificadas (título exacto de OMM-No. 1131, asignación de organismos líderes de los pilares de Early Warnings for All, normas ISO de pago y algunas normas colombianas citadas de memoria); están marcadas en los textos.
 
 ## 5. Declaración
-El código, las pruebas, los análisis y los borradores de los textos fueron producidos por IA bajo mi dirección; la responsabilidad de revisarlos, entenderlos y sustentarlos es mía. En la entrevista presentaré el trabajo, comentaré este manifiesto y modificaré el código en vivo.
+El código, las pruebas, los análisis y los borradores de los textos fueron producidos por IA bajo mi dirección; la responsabilidad de revisarlos, entenderlos y sustentarlos es mía.
