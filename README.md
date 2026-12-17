@@ -1,14 +1,23 @@
-# Prueba tecnica SIATA — Parte 2: programacion y analisis de datos
+# Prueba tecnica SIATA — Calidad de Datos (Partes 1 y 2)
+
+Repositorio unico con las dos partes de la evaluacion:
+
+| Parte | Contenido | Donde |
+|---|---|---|
+| **1** (40 %) | Conceptual, estandares, nube, Git, auditoria del portal, alerta temprana (preguntas 1.1–1.12) | [`parte1/`](parte1/00_indice.md) — empiece por `parte1/00_indice.md` |
+| **2** (60 %) | EDA, series de tiempo, anomalias, relaciones, reproducibilidad y dashboard (tareas A–F) | raiz del repo: `src/`, `tests/`, `dashboard/`, `scripts/`, `outputs/`, `docs/` |
 
 Calidad de datos y series de tiempo hidrometeorologicas de 4 estaciones SIATA (1-dic-2025 a 30-abr-2026, 1 min). Paquete Python modular (`siata_dq`), pruebas automaticas, pipeline reproducible y dashboard (Streamlit).
+
+- Uso de IA: [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md) (Parte 2 y consolidado) y [`parte1/NOTAS_IA.md`](parte1/NOTAS_IA.md) (Parte 1).
 
 - **Resumen ejecutivo (≤ 2 paginas): [`docs/RESUMEN_EJECUTIVO.md`](docs/RESUMEN_EJECUTIVO.md)**
 - Manifiesto de uso de IA: [`MANIFIESTO_IA.md`](MANIFIESTO_IA.md)
 - Diccionario reconstruido y supuestos: [`docs/diccionario_y_supuestos.md`](docs/diccionario_y_supuestos.md)
 - Propuesta de pipeline en la nube (media pagina): [`docs/pipeline_nube.md`](docs/pipeline_nube.md)
-- Indicadores de calidad y umbrales: [`docs/indicadores.md`](docs/indicadores.md)
+- Indicadores de calidad: ficha oficial en [`parte1/02_indicadores.md`](parte1/02_indicadores.md); implementacion y diferencias en [`docs/indicadores.md`](docs/indicadores.md)
 - Boceto del dashboard: [`docs/wireframe_dashboard.png`](docs/wireframe_dashboard.png) · capturas en [`docs/capturas/`](docs/capturas/)
-- Parte 1 (conceptual): carpeta `parte1/` (la elabora otra sesion; se integra al publicar).
+- Parte 1 (conceptual): [`parte1/`](parte1/00_indice.md). Las fichas de indicadores de la pregunta 1.3 estan en [`parte1/02_indicadores.md`](parte1/02_indicadores.md); su relacion con lo implementado en el dashboard, en [`docs/indicadores.md`](docs/indicadores.md).
 
 ## Datos crudos (NO se publican)
 Los CSV originales son de uso exclusivo de la evaluacion y estan en `.gitignore`. Para ejecutar, coloque los 4 archivos `Estacion_*_2025-12-01_2026-04-30.csv` en **`./data/`** o apunte a su carpeta con la variable de entorno `SIATA_DATA_DIR` (o `--data-dir`). El codigo solo los **lee**: toda transformacion esta en codigo y las salidas derivadas (tablas, agregados de 10 min, figuras) estan en `outputs/`. Verifique la integridad con SHA-256 (primeros 12 caracteres: 367 `be842695ed19`, 803 `2599ff306a22`, 6004 `f5ca2bdc6485`, 35 `423eddaa1be6`).
@@ -30,6 +39,7 @@ Las salidas derivadas ya estan versionadas, de modo que el dashboard y las prueb
 src/siata_dq/   datasets.py (metadatos, unidades, rangos)  io.py (lectura/regularizacion)  solar.py (geometria solar, desfase)
                 profile.py (A)  timeseries.py + forecasting.py (B)  qc.py + anomalies.py + events.py + dictionary.py (C)
                 relations.py (D)  indicators.py (I1–I3)  pipeline.py (orquestacion)  figures.py
+parte1/         respuestas Markdown 1.1–1.12 (+ parte1/codigo/completitud.py para la pregunta 1.4)
 tests/          pruebas automaticas      dashboard/app.py   prototipo F      scripts/   CLI
 outputs/        tables/ (CSV), derived/ (Parquet agregados), figures/      docs/   documentos y capturas
 ```
@@ -56,3 +66,10 @@ Sin diccionario oficial (unidades y codigos inferidos con nivel de confianza), s
 
 ## Publicacion
 Plazo: sabado 19-dic-2026, 11:00 a. m. (hora de Colombia); repositorio **publico** de GitHub; enviar el enlace a jipadillab@eafit.edu.co con el nombre completo en el asunto. Solo cuentan los commits anteriores al plazo.
+
+## Parte 1: reproducir el calculo de la pregunta 1.4
+```bash
+python parte1/codigo/completitud.py data/Estacion_pluviometrica_35_2025-12-01_2026-04-30.csv \
+    --valor p1 --ini 2025-12-01 --fin 2026-05-01 --calidad-ok 1 2
+```
+(requiere `pandas`, ya incluido en `requirements.txt`; los CSV no se publican).

@@ -4,7 +4,7 @@
 
 ## ¿Que hizo la IA?
 - **Herramienta y modelo:** Claude (modelo Sonnet 5.5, Anthropic) trabajando como agente de programacion en una sesion de proyecto de claude.ai, con acceso a una terminal en la nube, a los cuatro CSV entregados y al PDF de la prueba. El candidato dio la instruccion general ("resolver la prueba") y las decisiones de organizacion (usar una carpeta nueva en su computador).
-- **Alcance:** Claude escribio **todo el codigo, las pruebas, los analisis y los textos de la Parte 2** de este repositorio (paquete `src/siata_dq`, `tests/`, `dashboard/app.py`, `scripts/`, `docs/`, `README.md`, resumen ejecutivo, y este manifiesto). La Parte 1 la hizo otra sesion en `parte1/` y no se toco aqui.
+- **Alcance:** Claude escribio **todo el codigo, las pruebas, los analisis y los textos de la Parte 2** de este repositorio (paquete `src/siata_dq`, `tests/`, `dashboard/app.py`, `scripts/`, `docs/`, `README.md`, resumen ejecutivo, y este manifiesto). La Parte 1 la hizo otra sesion de Claude en `parte1/` (su registro de uso de IA esta en [`parte1/NOTAS_IA.md`](parte1/NOTAS_IA.md)); en la consolidacion en un solo repositorio solo se unieron los historiales, se unifico el README y se alineo `docs/indicadores.md` con la ficha de la pregunta 1.3.
 - El historial de commits refleja ese trabajo (commits hechos por el agente, con el trailer `Co-Authored-By` de Claude).
 
 ## ¿Como se apoyo en ella? (proceso real)

@@ -12,3 +12,7 @@ __pycache__/
 .streamlit/secrets.toml
 # Artefactos pesados regenerables (cache local del pipeline)
 outputs/cache/
+
+# Otros
+.env
+*.tar.gz
