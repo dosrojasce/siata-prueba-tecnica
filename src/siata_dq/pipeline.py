@@ -53,6 +53,21 @@ def stage_profile(data):
     return off
 
 
+def _consistency_series(k, m) -> dict:
+    """I3: concordancia horaria (1/0/NaN) con una referencia independiente, por variable. Solo p1<->p2 y radiacion<->modelo fisico."""
+    if k == "pluv":
+        h1, h2 = fc.to_hourly(m.p1, "sum", min_valid=30), fc.to_hourly(m.p2, "sum", min_valid=30)
+        c = ind.concordance_pairs(h1, h2)
+        return {"p1": c, "p2": c}
+    if k == "pir":
+        elev, et = solar_elevation_and_et(m.index)       # el piranometro viene en UTC: se evalua con su propio indice
+        rad_h = fc.to_hourly(m.radiacion, "mean", min_valid=45)
+        et_h = et.set_axis(m.index).resample("h").mean().reindex(rad_h.index)
+        el_h = elev.set_axis(m.index).resample("h").mean().reindex(rad_h.index)
+        return {"radiacion": ind.concordance_clear_sky(rad_h, et_h, el_h)}
+    return {}
+
+
 def stage_quality(data):
     """Tarea C: reglas, metodos estadisticos, comparacion con `calidad`, eventos, banderas e indicadores."""
     comp_rows, code_rows, ev_all, ind_all = [], [], [], []
@@ -117,13 +132,15 @@ def stage_quality(data):
         ev = evt.build_events(k, flags_ev, stat, rain_ctx=rain_ctx, label_code=cal.where(pres))
         ev.insert(0, "estacion", DATASETS[k].station)
         ev_all.append(ev)
-        # indicadores por variable
-        pres_v = pres
+        # indicadores por variable (fichas de la Pregunta 1.3)
+        cons_h = _consistency_series(k, m)
         for v in DATASETS[k].varnames:
             has = pres & m[v].notna()
+            usable = has & reg["calidad"].isin(ind.CALIDAD_OK)
             inv_cols = [c for c in qc.hard_flags(flags).columns if c.startswith(v + ":") or c.startswith("*:")]
             inv = flags[inv_cols].any(axis=1) if inv_cols else pd.Series(False, index=reg.index)
-            t = ind.compute(has, inv); t.insert(0, "variable", v); t.insert(0, "estacion", DATASETS[k].station); t.insert(0, "dataset", k)
+            fz = flags[f"{v}:congelado"] if f"{v}:congelado" in flags.columns else None
+            t = ind.compute(has, usable, inv, fz, cons_h.get(v)); t.insert(0, "variable", v); t.insert(0, "estacion", DATASETS[k].station); t.insert(0, "dataset", k)
             ind_all.append(t)
         # bandera propuesta por minuto (para el dashboard) y serie derivada de 10 min
         flag = qc.assign_flag(flags, stat_any)

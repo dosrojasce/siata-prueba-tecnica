@@ -16,6 +16,7 @@ Calidad de datos y series de tiempo hidrometeorologicas de 4 estaciones SIATA (1
 - Diccionario reconstruido y supuestos: [`docs/diccionario_y_supuestos.md`](docs/diccionario_y_supuestos.md)
 - Propuesta de pipeline en la nube (media pagina): [`docs/pipeline_nube.md`](docs/pipeline_nube.md)
 - Indicadores de calidad: ficha oficial en [`parte1/02_indicadores.md`](parte1/02_indicadores.md); implementacion y diferencias en [`docs/indicadores.md`](docs/indicadores.md)
+- Hallazgos de calibracion y modelo recomendado (B6): [`docs/pronostico_B6.md`](docs/pronostico_B6.md)
 - Boceto del dashboard: [`docs/wireframe_dashboard.png`](docs/wireframe_dashboard.png) · capturas en [`docs/capturas/`](docs/capturas/)
 - Parte 1 (conceptual): [`parte1/`](parte1/00_indice.md). Las fichas de indicadores de la pregunta 1.3 estan en [`parte1/02_indicadores.md`](parte1/02_indicadores.md); su relacion con lo implementado en el dashboard, en [`docs/indicadores.md`](docs/indicadores.md).
 
@@ -29,7 +30,7 @@ pip install -r requirements.txt
 export SIATA_DATA_DIR=/ruta/a/los/csv                      # Windows (PowerShell): $env:SIATA_DATA_DIR="C:\ruta"
 python scripts/run_pipeline.py        # A, B, C, D: tablas y datos derivados en outputs/ (~5 min; el pronostico es lo mas lento)
 python scripts/make_figures.py        # figuras del resumen ejecutivo (outputs/figures)
-pytest                                # 22 pruebas (reglas de QC, geometria solar, anti-fuga del pronostico, indicadores)
+pytest                                # 24 pruebas (reglas de QC, geometria solar, anti-fuga del pronostico, indicadores I1–I3)
 streamlit run dashboard/app.py        # dashboard (un solo comando; NO requiere los CSV crudos)
 ```
 Las salidas derivadas ya estan versionadas, de modo que el dashboard y las pruebas funcionan sin los CSV; el pipeline solo los necesita para regenerarlas. Python 3.10+ (probado con 3.13).
@@ -38,7 +39,7 @@ Las salidas derivadas ya estan versionadas, de modo que el dashboard y las prueb
 ```
 src/siata_dq/   datasets.py (metadatos, unidades, rangos)  io.py (lectura/regularizacion)  solar.py (geometria solar, desfase)
                 profile.py (A)  timeseries.py + forecasting.py (B)  qc.py + anomalies.py + events.py + dictionary.py (C)
-                relations.py (D)  indicators.py (I1–I3)  pipeline.py (orquestacion)  figures.py
+                relations.py (D)  indicators.py (I1–I3 de la ficha 1.3)  pipeline.py (orquestacion)  figures.py
 parte1/         respuestas Markdown 1.1–1.12 (+ parte1/codigo/completitud.py para la pregunta 1.4)
 tests/          pruebas automaticas      dashboard/app.py   prototipo F      scripts/   CLI
 outputs/        tables/ (CSV), derived/ (Parquet agregados), figures/      docs/   documentos y capturas

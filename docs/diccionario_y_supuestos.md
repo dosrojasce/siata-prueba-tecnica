@@ -25,3 +25,18 @@ Los datos llegaron sin diccionario. Lo siguiente se **infiere** de los valores (
 6. **Agregacion horaria (modelos):** media (temperatura, nivel, radiacion) o suma (lluvia) exigiendo ≥ 45 (o 30) minutos validos por hora; minutos con regla grave se excluyen, **los extremos reales no**.
 7. **Umbrales de reglas/semaforo:** supuestos operativos (`datasets.py`, `indicators.py`); varios se ajustaron mirando la etiqueta debil, por lo que sus precision/exhaustividad son optimistas.
 8. **Nivel en cm:** supuesto; un cambio de unidad no altera ninguna conclusion cualitativa.
+
+## Correspondencia entre el esquema de banderas de la Parte 1 (1.6) y el de la Parte 2 (C5)
+El diseno de la Parte 1 (`parte1/03_normas_y_control.md`) y el implementado (`outputs/tables/diccionario_banderas_propuesto.csv`, `qc.assign_flag`) usan **numeros distintos**; la tabla los relaciona. La implementacion agrega «OK con advertencia» porque los datos entregados traen eventos reales que no se deben tratar como error (realce por nubes, lluvia aislada).
+
+| Concepto | Parte 1 (diseno) | Parte 2 (implementado) |
+|---|---|---|
+| Bueno | 0 | 0 (OK) |
+| Bueno con advertencia | (no existe) | 1 |
+| Sospechoso (blanda / estadistico) | 1 | 2 |
+| Malo / error (regla dura) | 2 | 3 |
+| Faltante | 3 | 4 |
+| Estimado | 4 | 5 |
+| Validado manualmente | 5 | (no implementado: no hay analistas) |
+
+Pendiente (no hecho): unificar la numeracion en un solo esquema. Es una incoherencia menor documentada, no un error de calculo.

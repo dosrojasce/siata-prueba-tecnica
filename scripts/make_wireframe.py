@@ -13,8 +13,8 @@ ax.text(1, 61.5, "Preguntas: 1) ¿Que estaciones/variables estan sanas?  2) ¿Qu
 for i, t in enumerate(["1 Salud de la red", "2 Series y pronostico", "3 Anomalias", "4 Relaciones", "5 Ayuda"]):
     box(1 + i * 19.6, 55, 18.6, 4, t, "#cfe3f3" if i == 0 else "#e8e8e8", 8.5, True)
 ax.text(1, 53, "NIVEL 1 (lo primero que se ve): semaforo", fontsize=8, style="italic")
-box(1, 36, 60, 16, "Tabla estacion x variable\nI1 Completitud | I2 Validez | I3 Continuidad\ncolor + simbolo (● ▲ ✖), paleta apta daltonismo\numbrales visibles en la cabecera", "#ffffff", 8)
-box(63, 36, 36, 16, "Evolucion mensual de completitud/validez\n(rango y ejes honestos, sin truncar)", "#ffffff", 8)
+box(1, 36, 60, 16, "Tabla estacion x variable\nI1 Completitud + hueco | I2 Conformidad | I3 Consistencia\ncolor + simbolo (● ▲ ✖), paleta apta daltonismo\numbrales visibles en la cabecera", "#ffffff", 8)
+box(63, 36, 36, 16, "Evolucion mensual de I1/I2/I3\n(rango y ejes honestos, sin truncar)", "#ffffff", 8)
 ax.text(1, 34, "NIVEL 2: exploracion (filtros arriba: estacion, variable, rango de fechas)", fontsize=8, style="italic")
 box(1, 14, 60, 19, "Serie 10 min con banda min-max\nmarcas: huecos | regla grave (x) | estadistico (◇) | calidad proveedor (△)\nlluvia = barras, viento = puntos circulares\nPronostico 24 h con intervalo 80 % + metricas", "#ffffff", 8)
 box(63, 14, 36, 19, "Anomalias: tabla filtrable\n(tipo, severidad, regla/modelo)\nCorrelaciones: matriz + CCF con lags\n'desestacionalizada: SI/NO' rotulado", "#ffffff", 8)

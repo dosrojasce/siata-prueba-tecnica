@@ -1,34 +1,34 @@
-# Indicadores de calidad: relacion entre la Pregunta 1.3 y el dashboard (F2)
+# Indicadores de calidad del dashboard (F2) y su relacion con la Pregunta 1.3
 
-Las fichas tecnicas **oficiales** de los tres indicadores estan en [`parte1/02_indicadores.md`](../parte1/02_indicadores.md) (Pregunta 1.3). Este documento dice, sin adornos, **que parte de esas fichas esta implementada** en `src/siata_dq/indicators.py` (resultados: `outputs/tables/indicadores_calidad.csv`, vista "Salud de la red" del dashboard) y donde la implementacion se aparta de la ficha.
+Las fichas tecnicas completas estan en [`parte1/02_indicadores.md`](../parte1/02_indicadores.md). El codigo (`src/siata_dq/indicators.py`, resultados en `outputs/tables/indicadores_calidad.csv`, vista "Salud de la red") implementa **los mismos tres indicadores con los mismos umbrales**.
 
-## Correspondencia
-
-| Ficha 1.3 | Dimension | Implementado en el codigo | Estado |
+| Ficha 1.3 | Dimension | Implementacion | Umbral (verde / amarillo / rojo) |
 |---|---|---|---|
-| **I1** Completitud temporal efectiva (`N_util/N_esp` + guarda `H_max`) | Completitud | `completitud` (% de minutos con registro) y `hueco_max_min` (hueco consecutivo mas largo) | **Parcial.** La ficha guarda `H_max` dentro de I1; el codigo lo muestra como tercer semaforo ("continuidad"). Ademas el codigo cuenta *presencia* de registro, no "utilizable segun `calidad_ok`". |
-| **I2** Tasa de conformidad con las reglas de control (`1 − N_fallo/N_prob`) | Validez / exactitud sintactica | `validez` = 100·(1 − minutos con dato que violan una regla *grave* / minutos con dato) | **Implementado**, con otros umbrales (ver abajo). Las reglas graves: centinela, rango fisico, salto maximo, valor congelado, coherencia interna (rafaga < viento medio; radiacion sobre 120 % de la extraterrestre o con el sol bajo el horizonte; radiacion 0 con el sol alto). |
-| **I3** Consistencia con una referencia independiente (`N_conc/N_comp`) | Consistencia / credibilidad | **No implementado como indicador.** Solo existen comprobaciones sueltas dentro de reglas de I2 (radiacion vs. cielo despejado, rafaga vs. viento medio) y la comparacion `p1` vs `p2` como advertencia. No hay catalogo de pares estacion-referencia (no hay coordenadas) ni vecinas. | **Brecha.** |
+| **I1** Completitud temporal efectiva | Completitud | `100 · minutos utilizables / minutos esperados`; utilizable = hay dato, no es centinela y `calidad = 1` (`CALIDAD_OK`). Guarda: hueco consecutivo mas largo `H_max` (min) | ≥ 95 % **y** H_max ≤ 30 min / 85–95 % o H_max 30–120 min / < 85 % o H_max > 120 min |
+| **I2** Conformidad con reglas de control | Validez / exactitud sintactica | `100 · (1 − datos presentes que violan una regla grave / datos presentes)`; reglas graves: centinela, rango fisico, salto maximo, valor congelado, coherencia interna y solar | ≥ 99 % / 95–99 % / < 95 % **o** valor congelado > 60 min |
+| **I3** Consistencia con referencia independiente | Consistencia / credibilidad | `100 · horas concordantes / horas comparables`. Referencias disponibles: **p1 ↔ p2** (pluviometros redundantes; tolerancia max(1 pulsada = 0,254 mm, 10 %)) y **radiacion ↔ modelo solar** (concordante si ≤ 1,2·ET + 5 W/m² y no ≈ 0 con el sol a más de 25°) | ≥ 95 % / 85–95 % / < 85 % |
 
-**Consecuencia para F2:** el enunciado pide mostrar "los tres indicadores de la Pregunta 1.3". El dashboard muestra *completitud, validez y continuidad*; la ficha propone *completitud(+hueco maximo), conformidad y consistencia*. Dos de tres coinciden en espiritu; el tercero (consistencia con referencia independiente) no esta calculado. Este desfase esta senalado tambien en `AUDITORIA_EVALUADOR.md`.
+## Alcance real de I3 (franqueza)
+- Solo se calcula en **pluviometrica 35 (p1, p2)** y **piranometro 6004**. En la **meteorologica 367** y el **nivel 803** aparece como **n/a**: los datos entregados no traen una referencia independiente (no hay estaciones vecinas ni coordenadas); inventar una seria peor que decir que no se puede.
+- Resultado: p1/p2 99,56 % de 3 624 horas comparables (verde); radiacion 100 % de 3 578 horas (verde). La radiacion sale perfecta en parte porque la regla solar tambien es una regla grave de I2 (**no son totalmente independientes**); y la lluvia de p1 y p2 es la misma señal medida dos veces en el mismo sitio: detecta fallas de un solo pluviometro, no errores compartidos (un mal sitio, obstruccion comun).
+- No implementado de la ficha: la condicion "caida de mas de 10 puntos respecto de la mediana movil de 30 dias" (solo hay 5 meses y un mes por periodo).
 
-## Umbrales: ficha vs. codigo (no coinciden)
+## Decisiones que mueven los resultados
+- `CALIDAD_OK = (1,)`: con el codigo 2 aceptado, la completitud de la estacion 35 pasa de 98,60 % a 99,95 %. Es un supuesto parametrizable, no un hecho (no hay diccionario oficial).
+- Un minuto con `calidad ≠ 1` cuenta como no utilizable en I1 y, si ademas viola una regla propia, tambien resta en I2. La ficha dice que no se cuenta dos veces; en la practica puede ocurrir cuando la etiqueta del proveedor y nuestras reglas coinciden (p. ej. las mesetas del nivel).
+- Los umbrales son **propuestas a calibrar** con la distribucion historica de la red y los responsables; justificaciones en la ficha. Se eligieron de forma que **el semaforo no dependa solo del promedio** (la guarda H_max).
 
-| Indicador | Ficha 1.3 (verde / amarillo / rojo) | Codigo y dashboard (`indicators.py`) |
-|---|---|---|
-| Completitud | ≥ 95 % **y** H_max ≤ 30 min / 85–95 % o H_max 30–120 min / < 85 % o H_max > 120 min | ≥ 98 % / ≥ 90 % / < 90 % |
-| Hueco maximo (continuidad) | (guarda dentro de I1: 30 / 120 min) | ≤ 15 min / ≤ 60 min / > 60 min |
-| Validez / conformidad | ≥ 99 % / 95–99 % / < 95 % (o persistencia sostenida > 60 min) | ≥ 98 % / ≥ 90 % / < 90 % |
+## Resultado actual (total del periodo)
+| Estacion | I1 completitud / H_max | I2 conformidad | I3 consistencia |
+|---|---|---|---|
+| 367 meteorologica (8 variables) | 99,66 % / 57 min → amarillo | 100 % verde | n/a |
+| 803 nivel | 87,86 % / 1 437 min → rojo | 97,67 % amarillo | n/a |
+| 6004 radiacion | 98,00 % / 1 752 min (29 h) → rojo | 99,97 % verde | 100 % verde |
+| 35 pluviometrica (p1, p2) | 98,60 % / 2 944 min → rojo | 100 % verde | 99,56 % verde |
 
-Los valores del codigo son **mas exigentes en completitud y menos en validez** que los de la ficha. No hay una justificacion empirica que prefiera unos sobre otros: ambos conjuntos son **propuestas a calibrar** con la distribucion historica de la red y los responsables operativos. Antes de publicar conviene elegir un solo conjunto y cambiar `THRESH` en `indicators.py` (o la ficha) para que ambos documentos digan lo mismo.
-
-Justificaciones de cada conjunto: las de la ficha estan en `parte1/02_indicadores.md`. Para los del codigo: 98 % / 90 % como exigencia operativa propuesta y referencia climatologica (la OMM sugiere ≥ 90 % para estadisticas climatologicas; **verificar la cita antes de usarla en la entrevista**); 15 min = tres veces la latencia tipica de una racha corta observada (4 min en la meteorologica); 60 min = tiempo en que un aguacero convectivo puede evolucionar sin observacion.
-
-## Por que completitud y hueco maximo no son redundantes
-Una estacion con 99 % de completitud puede tener un hueco de 29 h (piranometro 6004, 8-9 abril): completitud la ve verde y el hueco maximo la ve roja. Una alerta operativa depende de la continuidad mas que del promedio. (La ficha lo resuelve incorporando `H_max` como condicion de I1.)
+(El hueco de 2 944 min de la 35 y de 1 437 min del nivel incluyen minutos con `calidad ≠ 1`, p. ej. las 49 h de ceros no verificables del codigo 2.)
 
 ## Limitaciones
-- I2/validez depende de las reglas escritas: no detecta errores plausibles (un sensor desviado), que es justamente lo que cubriria I3.
-- Los umbrales de reglas se ajustaron mirando la etiqueta `calidad` (ver `MANIFIESTO_IA.md`), de modo que la validez es algo optimista.
+- I2 depende de las reglas escritas y varias se ajustaron mirando la etiqueta `calidad` (ver `MANIFIESTO_IA.md`): la conformidad es algo optimista.
+- Oportunidad (latencia) no se mide: los CSV no traen hora de recepcion (`parte1/07_early_warnings.md`).
 - Umbrales no calibrados por variable.
-- Con los CSV entregados no se puede medir oportunidad (latencia): no traen hora de recepcion; se discute en `parte1/07_early_warnings.md`.

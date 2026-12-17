@@ -19,7 +19,7 @@ from siata_dq.datasets import DATASETS  # noqa: E402
 
 T, D = ROOT / "outputs" / "tables", ROOT / "outputs" / "derived"
 # Paleta apta para daltonismo (Okabe-Ito) + simbolos/texto: el semaforo no depende solo del rojo/verde
-SEM = {"verde": ("#0072B2", "● Aceptable"), "amarillo": ("#E69F00", "▲ Alerta"), "rojo": ("#D55E00", "✖ Critico")}
+SEM = {"verde": ("#0072B2", "● Aceptable"), "amarillo": ("#E69F00", "▲ Alerta"), "rojo": ("#D55E00", "✖ Critico"), "n/a": ("#767676", "– n/a")}
 NAMES = {"met": "367 · Meteorologica", "niv": "803 · Nivel", "pir": "6004 · Piranometro", "pluv": "35 · Pluviometrica"}
 KEYS = list(NAMES)
 C_LINE, C_ERR, C_STAT, C_GAP = "#0072B2", "#D55E00", "#CC79A7", "#999999"
@@ -66,31 +66,36 @@ with tabs[0]:
     t = ind[ind.periodo == per].copy()
     st.markdown("**Semaforo** (verde = ● aceptable, amarillo = ▲ alerta, rojo = ✖ critico; ademas del color se muestra el simbolo)")
     c1, c2, c3 = st.columns(3)
-    c1.info("**I1 Completitud** (%) = minutos con dato / esperados.  ● ≥98 · ▲ ≥90 · ✖ <90")
-    c2.info("**I2 Validez** (%) = minutos con dato que pasan las reglas graves.  ● ≥98 · ▲ ≥90 · ✖ <90")
-    c3.info("**I3 Continuidad** = hueco consecutivo mas largo (min).  ● ≤15 · ▲ ≤60 · ✖ >60")
-    for col, nm in [("sem_completitud", "I1"), ("sem_validez", "I2"), ("sem_continuidad", "I3")]:
-        t[nm] = t[col].map(lambda s: SEM[s][1])
-    show = t[["estacion", "variable", "completitud", "I1", "validez", "I2", "hueco_max_min", "I3"]].rename(
-        columns={"completitud": "Completitud %", "validez": "Validez %", "hueco_max_min": "Hueco max (min)"})
+    c1.info("**I1 Completitud efectiva** (%) = minutos con dato utilizable (calidad = 1, sin centinela) / esperados, y hueco mas largo.  "
+            "● ≥95 % y hueco ≤30 min · ▲ 85–95 % o hueco 30–120 min · ✖ <85 % o hueco >120 min")
+    c2.info("**I2 Conformidad con reglas** (%) = datos presentes que pasan las reglas graves.  "
+            "● ≥99 · ▲ 95–99 · ✖ <95 o valor congelado >60 min")
+    c3.info("**I3 Consistencia con referencia independiente** (%) = horas concordantes. Referencias: pluviometro p1↔p2 y radiacion↔modelo solar. "
+            "● ≥95 · ▲ 85–95 · ✖ <85 · «n/a» = sin referencia en los datos")
+    for col, nm in [("sem_completitud", "I1"), ("sem_validez", "I2"), ("sem_consistencia", "I3")]:
+        t[nm] = t[col].fillna("n/a").map(lambda s: SEM[s][1])
+    show = t[["estacion", "variable", "completitud", "hueco_max_min", "I1", "validez", "I2", "consistencia", "I3"]].rename(
+        columns={"completitud": "Completitud %", "validez": "Conformidad %", "hueco_max_min": "Hueco max (min)", "consistencia": "Consistencia %"})
+
+    show["Consistencia %"] = show["Consistencia %"].map(lambda v: "n/a" if v != v else f"{v:.2f}")
 
     def color(v):
         for s, (c, lab) in SEM.items():
             if v == lab:
                 return f"background-color:{c};color:white;font-weight:600"
         return ""
-    st.dataframe(show.style.map(color, subset=["I1", "I2", "I3"]).format({"Completitud %": "{:.2f}", "Validez %": "{:.2f}"}),
-                 use_container_width=True, hide_index=True)
-    st.caption("Los indicadores son por variable; el hueco de la radiacion (29 h el 8-9 abr) hace critica su continuidad aunque su completitud sea 98.8 %.")
+    st.dataframe(show.style.map(color, subset=["I1", "I2", "I3"]).format({"Completitud %": "{:.2f}", "Conformidad %": "{:.2f}"}, na_rep="n/a"),
+                 width="stretch", hide_index=True)
+    st.caption("Los indicadores son por variable y los umbrales son los de la ficha de la Pregunta 1.3 (propuestas a calibrar). El hueco de la radiacion (29 h el 8-9 abr) hace critica su completitud aunque el porcentaje sea alto. I3 solo existe donde hay una referencia independiente (pluviometro redundante y modelo solar); en la meteorologica y el nivel no se calcula.")
     mensual = ind[(ind.periodo != "total")]
-    sel = st.selectbox("Evolucion mensual de", ["completitud", "validez"], key="evo")
+    sel = st.selectbox("Evolucion mensual de", ["completitud", "validez", "consistencia"], key="evo")
     fig = go.Figure()
     for (e, v), g in mensual.groupby(["estacion", "variable"]):
         if v in ("dv_max", "vv_max", "p2", "pr"):
             continue
         fig.add_trace(go.Scatter(x=g.periodo, y=g[sel], mode="lines+markers", name=f"{e}-{v}"))
     fig.update_layout(yaxis_title=f"{sel} (%)", height=330, margin=dict(t=20), yaxis_range=[min(85, mensual[sel].min() - 1), 100.5])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 # ------------------------------------------------------------------ F3 series
 with tabs[1]:
@@ -169,11 +174,11 @@ with tabs[1]:
             st.caption("El intervalo es de cuantiles 10–90 %: se espera que contenga ~80 % de las observaciones; su calibracion real esta en la tabla inferior.")
     fig.update_layout(height=470, margin=dict(t=20), yaxis_title=f"{var} [{v.unit}]", legend=dict(orientation="h", y=-0.2),
                       hovermode="x unified")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     if show_fc:
         m = csv("pronostico_metricas.csv")
         st.markdown("**Evaluacion con origen movil (sin fuga)** — menor es mejor; cobertura80 ideal = 0.80")
-        st.dataframe(m[m.dataset == k].round(3), hide_index=True, use_container_width=True)
+        st.dataframe(m[m.dataset == k].round(3), hide_index=True, width="stretch")
 
 # ------------------------------------------------------------------ F4 anomalias
 with tabs[2]:
@@ -194,10 +199,10 @@ with tabs[2]:
     for tp, g in cnt.groupby("tipo"):
         fig.add_bar(x=g.estacion, y=g.eventos, name=tp, marker_color=TIPO_COL.get(tp))
     fig.update_layout(barmode="stack", height=260, margin=dict(t=10), xaxis_title="Estacion", yaxis_title="eventos", xaxis_type="category")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.dataframe(f.sort_values(["severidad", "minutos"], ascending=[True, False])[
         ["estacion", "inicio", "fin", "minutos", "variables", "tipo", "severidad", "reglas", "modelos", "calidad_entregada", "justificacion"]],
-        use_container_width=True, hide_index=True)
+        width="stretch", hide_index=True)
     st.download_button("Descargar eventos filtrados (CSV)", f.to_csv(index=False).encode(), "eventos_filtrados.csv")
     st.caption("Importante: los 'eventos fisicos reales (probables)' se conservan: eliminarlos sesgaria las estadisticas de extremos y las alertas.")
 
@@ -218,7 +223,7 @@ with tabs[3]:
     fig = go.Figure(go.Heatmap(z=cm.values, x=cm.columns, y=cm.index, zmin=-1, zmax=1, colorscale="RdBu_r",
                                text=np.round(cm.values, 2), texttemplate="%{text}"))
     fig.update_layout(height=430, margin=dict(t=30), title=f"Correlacion {meth} · serie {ser.split(' ')[0]} · desestacionalizada: {'SI' if not ser.startswith('bruta') and ser.startswith('desest') else ('diferenciada' if ser.startswith('primera') else 'NO')}")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     cc = csv("ccf.csv")
     pairs = cc[["a", "b"]].drop_duplicates().apply(lambda r: f"{r.a} → {r.b}", axis=1).tolist()
     pr = st.selectbox("Correlacion cruzada con rezagos (horas; lag>0: la 2ª serie responde despues)", pairs)
@@ -230,12 +235,12 @@ with tabs[3]:
     band = cc[(cc.a == a_) & (cc.b == b_)].banda95.iloc[0]
     fig.add_hrect(y0=-band, y1=band, fillcolor="rgba(0,0,0,0.08)", line_width=0)
     fig.update_layout(height=340, xaxis_title="rezago (h)", yaxis_title="r", margin=dict(t=10), yaxis_range=[-1, 1])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption("Banda gris: ±1.96/√n (optimista por la autocorrelacion). Si la correlacion 'bruta' cae mucho al desestacionalizar, "
                "era en buena parte un ciclo diurno compartido (correlacion espuria).")
     h = json.load(open(T / "hipotesis_lluvia.json"))
     st.markdown("**Hipotesis contrastada** — ¿un aguacero (≥2 mm/h) en la estacion 35 cambia la radiacion, temperatura o nivel de las estaciones 6004/367/803 en las horas siguientes? (permutacion con horas secas del mismo momento del dia)")
-    st.dataframe(pd.DataFrame(h).T.drop(columns=[c for c in ["perfil"] if c in pd.DataFrame(h).T.columns]).round(3), use_container_width=True)
+    st.dataframe(pd.DataFrame(h).T.drop(columns=[c for c in ["perfil"] if c in pd.DataFrame(h).T.columns]).round(3), width="stretch")
 
 # ------------------------------------------------------------------ F6 ayuda
 with tabs[4]:
@@ -249,11 +254,11 @@ with tabs[4]:
                "no se calcula distancia entre ellas; (4) el periodo es de 5 meses: no permite estacionalidad anual; "
                "(5) la etiqueta `calidad` es una etiqueta debil; (6) el nivel se asume en cm.")
     st.subheader("Diccionario de variables")
-    st.dataframe(csv("diccionario_variables.csv"), use_container_width=True, hide_index=True)
+    st.dataframe(csv("diccionario_variables.csv"), width="stretch", hide_index=True)
     st.subheader("Codigos de calidad inferidos")
-    st.dataframe(csv("diccionario_codigos_calidad.csv"), use_container_width=True, hide_index=True)
+    st.dataframe(csv("diccionario_codigos_calidad.csv"), width="stretch", hide_index=True)
     st.subheader("Esquema de banderas propuesto")
-    st.dataframe(csv("diccionario_banderas_propuesto.csv"), use_container_width=True, hide_index=True)
+    st.dataframe(csv("diccionario_banderas_propuesto.csv"), width="stretch", hide_index=True)
     st.subheader("Que se construiria con mas tiempo")
     st.markdown("- Resolucion de 1 min bajo demanda (consultas a Parquet particionado) y mapa de la red con coordenadas.\n"
                 "- Rosa de los vientos y curvas de persistencia de lluvia.\n- Mensajes de incertidumbre dentro de alertas.\n"

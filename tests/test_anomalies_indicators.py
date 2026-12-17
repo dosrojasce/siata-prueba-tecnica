@@ -28,12 +28,36 @@ def test_mad_flags_detect_spike_not_smooth_trend():
 
 def test_indicators_and_traffic_light():
     idx = pd.date_range("2026-01-01", periods=1000, freq="min")
-    present = pd.Series(True, index=idx); present.iloc[100:130] = False
-    invalid = pd.Series(False, index=idx); invalid.iloc[500:520] = True
-    t = ind.compute(present, invalid).iloc[-1]
+    has = pd.Series(True, index=idx); has.iloc[100:130] = False          # hueco de 30 min
+    invalid = pd.Series(False, index=idx); invalid.iloc[500:520] = True   # 20 min con regla grave
+    t = ind.compute(has, has, invalid).iloc[-1]
     assert abs(t.completitud - 97.0) < 1e-9 and t.hueco_max_min == 30
-    assert t.sem_continuidad == "amarillo" and t.sem_completitud == "amarillo"
-    assert ind.traffic_light(98.5, "completitud") == "verde" and ind.traffic_light(5, "continuidad") == "verde"
+    assert t.sem_completitud == "verde"            # 97 % >= 95 % y hueco 30 <= 30 min (ficha 1.3)
+    assert abs(t.validez - 100 * (1 - 20 / 970)) < 1e-9 and t.sem_validez == "amarillo"   # 97.9 % entre 95 y 99
+    assert t.sem_consistencia == "n/a"             # sin referencia independiente no se inventa un valor
+    assert ind.sem_i1(99.0, 31) == "amarillo" and ind.sem_i1(99.0, 121) == "rojo" and ind.sem_i1(84.9, 0) == "rojo"
+    assert ind.sem_i2(99.5) == "verde" and ind.sem_i2(99.5, frozen_run=61) == "rojo" and ind.sem_i2(94.0) == "rojo"
+    assert ind.sem_i3(95.0) == "verde" and ind.sem_i3(90.0) == "amarillo" and ind.sem_i3(float("nan")) == "n/a"
+
+
+def test_usable_excludes_provider_flags_and_consistency_i3():
+    idx = pd.date_range("2026-01-01", periods=600, freq="min")
+    has = pd.Series(True, index=idx)
+    usable = has.copy(); usable.iloc[:60] = False                      # calidad != 1 durante 1 h
+    h = pd.date_range("2026-01-01", periods=10, freq="h")
+    a = pd.Series([1.0, 0.0, 5.0, 2.0, 1.0, 1.0, 0.0, 3.0, np.nan, 2.0], index=h)
+    b = pd.Series([1.1, 0.0, 9.0, 2.2, 1.0, 1.0, 0.254, 3.0, 4.0, 2.0], index=h)
+    c = ind.concordance_pairs(a, b)
+    assert c.iloc[2] == 0.0 and c.iloc[0] == 1.0 and np.isnan(c.iloc[8]) and abs(c.dropna().mean() - 8 / 9) < 1e-12
+    t = ind.compute(has, usable, pd.Series(False, index=idx), None, c).iloc[-1]
+    assert abs(t.completitud - 90.0) < 1e-9 and t.hueco_max_min == 60 and abs(t.consistencia - 100 * 8 / 9) < 1e-9
+    assert t.sem_consistencia == "amarillo"
+
+
+def test_clear_sky_concordance_flags_impossible_hours():
+    h = pd.date_range("2026-01-01", periods=3, freq="h")
+    rad, et, el = pd.Series([800.0, 1300.0, 0.0], index=h), pd.Series([900.0, 900.0, 900.0], index=h), pd.Series([60.0, 60.0, 60.0], index=h)
+    assert ind.concordance_clear_sky(rad, et, el).tolist() == [1.0, 0.0, 0.0]   # >120 % ET y 0 con sol alto
 
 
 def test_gaps_and_circular_mean():

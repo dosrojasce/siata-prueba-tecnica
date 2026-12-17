@@ -38,3 +38,19 @@
 | **180 días** | **C** y **F**: API con documentación OpenAPI, catálogo de conjuntos (ISO 19115/WIGOS), versionado con identificador persistente y panel público de indicadores de calidad por estación. |
 
 **Cómo medir el éxito:** disponibilidad de la descarga (%), antigüedad máxima de los archivos (horas), cantidad de conjuntos con metadatos completos y licencia, y tiempo de respuesta a solicitudes de datos.
+
+## Reverificación del 17 de diciembre de 2026 (con capturas)
+
+Se repitieron todas las comprobaciones con un navegador automatizado (Chromium/Playwright, sin sesión) y se guardaron capturas en [`evidencia_portal/`](evidencia_portal/). **Los hallazgos se mantienen.** Lo que **sigue sin poder verificarse**: la descarga con sesión iniciada (la sección está deshabilitada) y todo lo posterior al registro.
+
+| Comprobación | Resultado 17-dic-2026 | Evidencia |
+|---|---|---|
+| Geoportal `https://siata.gov.co/siata_nuevo/` | HTTP 200; carga con el mapa | [`01_geoportal.png`](evidencia_portal/01_geoportal.png) |
+| Usuario → *Descargar información* (H1) | Modal «Página deshabilitada. Esta sección ha sido deshabilitada temporalmente.» (sin fecha ni alternativa). El aviso del radar aparece encima al cargar. | [`06_descargar_informacion_deshabilitada.png`](evidencia_portal/06_descargar_informacion_deshabilitada.png) |
+| Ruta antigua `…/descarga_siata/index.php/index2/login/cerrar_sesion` (H1) | **HTTP 404** | [`03_ruta_antigua_descarga_404.png`](evidencia_portal/03_ruta_antigua_descarga_404.png) |
+| `…/sitio_web/index.php/monitoreo` (H2) | **HTTP 500** | [`02_monitoreo_http500.png`](evidencia_portal/02_monitoreo_http500.png) |
+| Guía de usuario `…/sitio_web/index.php/tutoriales` (H3) | HTTP 200 | [`05_tutoriales.png`](evidencia_portal/05_tutoriales.png) |
+| `…/geotecnia/DAGRD/datos_sensores/LaPalma/LaPalma.csv` (H4) | HTTP 200, 8,1 MB, `Last-Modified: Thu, 10 Sep 2026 11:26:28 GMT` (06:26 hora de Colombia), **98 días** antes de la reverificación | [`04_repositorio_geotecnico_LaPalma.png`](evidencia_portal/04_repositorio_geotecnico_LaPalma.png) |
+| Formulario *Registrarse* (H6) | Campos presentes: nombre, apellido, usuario, correo, contraseña (y confirmación), **cédula**, **ocupación**, país, departamento, ciudad. No se verificó cuáles son obligatorios. Sin enlace visible a licencia ni a política de tratamiento. | [`07_registro_campos.png`](evidencia_portal/07_registro_campos.png) |
+
+Comandos para repetirlo: `curl -sI <URL>` (códigos y `Last-Modified`); las capturas se generaron con Playwright (`page.goto(url)` + `page.screenshot`).
