@@ -1,12 +1,12 @@
 # Manifiesto de uso de inteligencia artificial
 
-**En una frase:** usé Claude (Anthropic) como agente de programación y redacción para cubrir el volumen de la prueba, y asumí yo lo que más pesa en calidad de datos: fijar el criterio, exigir evidencia, someter el resultado a una revisión adversarial, comprobarlo en un entorno limpio y decidir qué se afirma y qué no. **No presento el código ni los textos como escritos a mano.** Sí respondo por cada decisión técnica y puedo explicarla y modificarla.
+**Resumen:** usé Claude (Anthropic) como agente de programación y redacción para cubrir el volumen de la prueba, y asumí yo lo que más pesa en calidad de datos: fijar el criterio, exigir evidencia, someter el resultado a una revisión adversarial, comprobarlo en un entorno limpio y decidir qué se afirma y qué no. **No presento el código ni los textos como escritos a mano.** Sí respondo por cada decisión técnica y puedo explicarla y modificarla.
 
-## 1. Qué hizo la IA (sin adornos)
+## 1. Qué hice con la IA: herramientas y partes de la prueba
 - **Herramienta:** Claude (Sonnet 5.5) como agente de programación en una sesión de proyecto de claude.ai, con terminal, los cuatro CSV y el PDF del enunciado. La Parte 1 la redactó otra sesión de Claude, con búsqueda web, navegador integrado y consultas a los CSV; su estado de verificación está en la sección 4.
 - **Qué escribió:** el código (`src/siata_dq`, `scripts/`, `dashboard/app.py`), las 25 pruebas, los análisis y los borradores de los textos de ambas partes. El historial de commits lo refleja (autoría de Claude y trailer `Co-Authored-By`).
 
-## 2. Qué decidí y dirigí yo
+## 2. Cómo me apoyé en ella: lo que decidí y dirigí
 1. **Un solo repositorio coherente.** Exigí que la Parte 1 y la Parte 2 fueran una sola propuesta: los indicadores diseñados en las fichas 1.3 deben ser los que muestra el dashboard (F2). Cuando no coincidían, pedí que se implementaran los de la ficha (completitud con guarda de hueco máximo, conformidad con reglas, consistencia con referencia independiente) y que los umbrales fueran uno solo.
 2. **Revisión adversarial.** Pedí que la IA auditara su propio trabajo como un evaluador exigente, requisito por requisito contra el PDF, diciendo qué estaba débil y qué no se pudo responder. De ahí salieron las correcciones de la sección 4.
 3. **Prueba como la haría el evaluador.** Exigí clon limpio, entorno nuevo, instalación, pruebas, regeneración completa del pipeline y apertura del dashboard antes de dar nada por bueno.
@@ -14,7 +14,7 @@
 5. **Revisión previa en una copia privada** del repositorio, y una versión final limpia (sin material de trabajo) para enviar.
 6. **Material para sustentar.** Pedí un documento de estudio técnico para entender y poder defender cada parte del trabajo; es mi material de preparación y no forma parte de la entrega.
 
-## 3. Decisiones técnicas que respondo (y por qué)
+## 3. Por qué: decisiones técnicas y alternativas descartadas
 Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo defenderlas. Cada una tiene su evidencia en `outputs/` o en `docs/`.
 
 | Decisión | Alternativa descartada | Por qué | Cómo se comprobó |
@@ -27,7 +27,7 @@ Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo d
 | **Reportar que la lluvia no se pronostica bien** y que D5 no se sustenta | Presentar un resultado «bonito» | Brier 0,0506 frente a 0,0535 de la climatología; el nivel no responde con el signo esperado | `pronostico_metricas.csv`, `docs/pronostico_B6.md` |
 | **Dirección del viento como variable circular** | Promediar grados | La media aritmética da 178° y la circular 311° | `viento_estadistica_circular.csv` |
 
-## 4. Qué se verificó y qué errores se encontraron
+## 4. Qué verifiqué por mi cuenta y qué errores se encontraron
 - **Verificado de forma independiente** (clon limpio): las 25 pruebas pasan; los SHA-256 de los CSV coinciden con los del enunciado; el pipeline completo corre de extremo a extremo (≈ 11 min) y reproduce las conclusiones, con diferencias de la tercera cifra decimal por plataforma y versiones; las 5 vistas del dashboard abren sin errores.
 - **Errores encontrados y corregidos:**
   - ETS fallaba en silencio (se notó porque el modelo no aparecía en la tabla de métricas);
@@ -38,7 +38,7 @@ Las propuso la IA al analizar los datos; yo las reviso, las hago mías y puedo d
 - **Parte 1, qué NO se verificó** (está marcado en los textos): el título exacto de OMM-No. 1131; la asignación de organismos líderes de los pilares de Early Warnings for All (conocimiento general); las normas colombianas más allá de la Ley 1581 y su decreto (citadas de memoria; no es asesoría jurídica); las normas ISO de pago (descritas, no leídas); la descarga del portal DHIME del IDEAM; y los umbrales, semáforos, RPO/RTO y costos, que son propuestas sin calibrar con datos de operación de SIATA.
 - **Limitaciones que declaro:** los códigos de `calidad` y las unidades son inferencias con nivel de confianza, sin diccionario oficial; varios umbrales de reglas se ajustaron mirando la etiqueta débil `calidad`, por lo que la precisión y exhaustividad reportadas son **optimistas**; los intervalos originales del pronóstico no estaban calibrados (GBM cubría 69 % en vez de 80 % en temperatura); se aplicó una calibración conforme secuencial que los acerca al 80 % (71 → 87,5 % en esa serie), pero con solo 15 orígenes evaluables la cobertura es aproximada; solo hay 5 meses de datos y no hay coordenadas; la numeración de banderas de la Parte 1 y de la Parte 2 no se unificó (hay tabla de correspondencia).
 
-## 5. Lo que puedo explicar y modificar en vivo
+## 5. Qué puedo explicar y modificar en vivo
 - **Datos y calidad:** por qué el piranómetro está en UTC y cómo se midió; qué marca cada regla de `qc.py` y con qué umbral; por qué se ignoran el 0 en lluvia y radiación y el 100 % en humedad.
 - **Indicadores:** cómo se calculan I1–I3, por qué un umbral es verde/amarillo/rojo, y cómo cambia I1 de la estación 35 de 98,60 % a 99,95 % si se acepta el código de calidad 2 (se cambia en `indicators.py`).
 - **Pronóstico:** qué es MASE, por qué origen móvil, qué hace el GBM por cuantiles y por qué la cobertura del 80 % no se cumple siempre.

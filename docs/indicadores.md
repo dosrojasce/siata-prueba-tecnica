@@ -8,7 +8,7 @@ Las fichas técnicas completas están en [`parte1/02_indicadores.md`](../parte1/
 | **I2** Conformidad con reglas de control | Validez / exactitud sintáctica | `100 · (1 − datos presentes que violan una regla grave / datos presentes)`; reglas graves: centinela, rango físico, salto máximo, valor congelado, coherencia interna y solar | ≥ 99 % / 95–99 % / < 95 % **o** valor congelado > 60 min |
 | **I3** Consistencia con referencia independiente | Consistencia / credibilidad | `100 · horas concordantes / horas comparables`. Referencias disponibles: **p1 ↔ p2** (pluviómetros redundantes; tolerancia max(1 pulsada = 0,254 mm, 10 %)) y **radiación ↔ modelo solar** (concordante si ≤ 1,2·ET + 5 W/m² y no ≈ 0 con el sol a más de 25°) | ≥ 95 % / 85–95 % / < 85 % |
 
-## Alcance real de I3 (franqueza)
+## Alcance de I3
 - Solo se calcula en **pluviométrica 35 (p1, p2)** y **piranómetro 6004**. En la **meteorológica 367** y el **nivel 803** aparece como **n/a**: los datos entregados no traen una referencia independiente (no hay estaciones vecinas ni coordenadas); inventar una sería peor que decir que no se puede.
 - Resultado: p1/p2 99,56 % de 3 624 horas comparables (verde); radiación 100 % de 3 578 horas (verde). La radiación sale perfecta en parte porque la regla solar también es una regla grave de I2 (**no son totalmente independientes**); y la lluvia de p1 y p2 es la misma señal medida dos veces en el mismo sitio: detecta fallas de un solo pluviómetro, no errores compartidos (un mal sitio, obstrucción común).
 - No implementado de la ficha: la condición "caída de más de 10 puntos respecto de la mediana móvil de 30 días" (solo hay 5 meses y un mes por periodo).

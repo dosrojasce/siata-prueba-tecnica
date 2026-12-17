@@ -22,7 +22,7 @@ Calidad de datos y series de tiempo hidrometeorológicas de 4 estaciones SIATA (
 - Boceto del dashboard: [`docs/wireframe_dashboard.png`](docs/wireframe_dashboard.png) · capturas en [`docs/capturas/`](docs/capturas/)
 - Parte 1 (conceptual): [`parte1/`](parte1/00_indice.md). Las fichas de indicadores de la pregunta 1.3 están en [`parte1/02_indicadores.md`](parte1/02_indicadores.md); su relación con lo implementado en el dashboard, en [`docs/indicadores.md`](docs/indicadores.md).
 
-## Datos crudos (NO se publican)
+## Datos crudos (no se publican)
 Los CSV originales son de uso exclusivo de la evaluación y están en `.gitignore`. Para ejecutar, coloque los 4 archivos `Estacion_*_2025-12-01_2026-04-30.csv` en **`./data/`** o apunte a su carpeta con la variable de entorno `SIATA_DATA_DIR` (o `--data-dir`). El código solo los **lee**: toda transformación está en código y las salidas derivadas (tablas, agregados de 10 min, figuras) están en `outputs/`. Verifique la integridad con SHA-256 (primeros 12 caracteres: 367 `be842695ed19`, 803 `2599ff306a22`, 6004 `f5ca2bdc6485`, 35 `423eddaa1be6`).
 
 ## Ejecución
