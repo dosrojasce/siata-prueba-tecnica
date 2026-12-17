@@ -1,6 +1,6 @@
 # 6. Auditoría del repositorio y portal de datos de SIATA (Pregunta 1.9)
 
-**Fecha de la revisión:** 16 de diciembre de 2026, con un navegador sin sesión iniciada (no se registró cuenta). **Alcance:** sitio institucional (`siata.gov.co/sitio_web`), geoportal (`siata.gov.co/siata_nuevo`) y repositorio de datos geotécnicos DAGRD–SIATA (`siata.gov.co/geotecnia/DAGRD/datos_sensores/`). **Perspectivas:** ciudadano, investigador y desarrollador. **Límites:** no pude entrar a la sección de descarga con sesión porque está deshabilitada (H1); no se evaluó el contenido tras el registro. Los hallazgos con evidencia verificable están separados de las inferencias.
+**Fecha de la revisión:** 16 de diciembre de 2026, con un navegador sin sesión iniciada (no se registró cuenta). **Alcance:** sitio institucional (`siata.gov.co/sitio_web`), geoportal (`siata.gov.co/siata_nuevo`) y repositorio de datos geotécnicos DAGRD–SIATA (`siata.gov.co/geotecnia/DAGRD/datos_sensores/`). **Perspectivas:** ciudadano, investigador y desarrollador. **Límites:** no se creó una cuenta (el registro pide cédula y otros datos personales), así que **no se sabe** si la sección de descarga (deshabilitada sin sesión, H1) se comporta distinto con una; no se evaluó nada tras el registro (ver la última subsección). Los hallazgos con evidencia verificable están separados de las inferencias.
 
 ## Hallazgos con evidencia
 
@@ -41,7 +41,7 @@
 
 ## Reverificación del 17 de diciembre de 2026 (con capturas)
 
-Se repitieron todas las comprobaciones con un navegador automatizado (Chromium/Playwright, sin sesión) y se guardaron capturas en [`evidencia_portal/`](evidencia_portal/). **Los hallazgos se mantienen.** Lo que **sigue sin poder verificarse**: la descarga con sesión iniciada (la sección está deshabilitada) y todo lo posterior al registro.
+Se repitieron todas las comprobaciones con un navegador automatizado (Chromium/Playwright, sin sesión) y se guardaron capturas en [`evidencia_portal/`](evidencia_portal/). **Los hallazgos se mantienen.** Lo que **no se comprobó**: el comportamiento con una sesión iniciada. No se creó una cuenta (el registro pide datos personales, incluida la cédula), así que **no se sabe** si el aviso «deshabilitada» o los errores 404 y 500 aparecen también con sesión. Ver la última subsección.
 
 | Comprobación | Resultado 17-dic-2026 | Evidencia |
 |---|---|---|
@@ -54,3 +54,10 @@ Se repitieron todas las comprobaciones con un navegador automatizado (Chromium/P
 | Formulario *Registrarse* (H6) | Campos presentes: nombre, apellido, usuario, correo, contraseña (y confirmación), **cédula**, **ocupación**, país, departamento, ciudad. No se verificó cuáles son obligatorios. Sin enlace visible a licencia ni a política de tratamiento. | [`07_registro_campos.png`](evidencia_portal/07_registro_campos.png) |
 
 Comandos para repetirlo: `curl -sI <URL>` (códigos y `Last-Modified`); las capturas se generaron con Playwright (`page.goto(url)` + `page.screenshot`).
+
+### ¿El bloqueo se debe a no tener cuenta?
+
+* **Qué se observó:** el portal sí ofrece **registro abierto** («Crea tu cuenta», con campos nombre, apellido, usuario, correo, contraseña, cédula, ocupación, país, departamento y ciudad; en el HTML ningún campo está marcado como obligatorio, pero no se probó el envío) y no se vio cobro ni condiciones de acceso. La guía de usuario dice que *Descargar información* es el «portal de descarga de los datos históricos» y que, para datos adicionales, se escriba a `solicitud.datos@siata.gov.co`.
+* **Qué NO se comprobó:** el menú *Descargar información* muestra el modal «Página deshabilitada» **sin haber iniciado sesión**; no hay evidencia de que con sesión se comporte distinto, y el aviso («deshabilitada temporalmente») no menciona la autenticación. Es una **hipótesis, no un hallazgo**: la sección puede estar apagada para todos, o redirigir a otro sitio con sesión.
+* **Los errores 404 y 500:** son respuestas del servidor a peticiones directas a una URL; un 404 de ruta inexistente y un 500 de error interno normalmente no dependen de la sesión, pero esto tampoco se verificó con una.
+* **Qué haría falta:** registrar una cuenta propia con datos reales de la persona (nombre, correo, cédula, ocupación); lo debe hacer **la persona candidata**, no el asistente. Después: iniciar sesión, abrir *Descargar información*, anotar el resultado (captura y fecha) y repetir la visita a `monitoreo`. Si cambia algo, H1 pasa de «deshabilitada para todos» a «depende de la sesión» y debe reescribirse; si no cambia, la hipótesis queda descartada y H1 se refuerza. Por coherencia con H6, conviene dar solo los datos estrictamente necesarios y decirlo en el informe.
